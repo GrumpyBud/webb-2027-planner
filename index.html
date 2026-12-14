@@ -95,7 +95,9 @@ textarea{width:100%;min-height:64px;resize:vertical;line-height:1.45}
 .dia.span{transform:none;border-radius:8px;top:11px;height:16px}
 .flag{font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:99px;width:16px;height:16px;display:grid;place-items:center;flex:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);margin-top:12px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span,.legend .lg{display:inline-flex;align-items:center;gap:6px}
+.lg{background:none;border:0;padding:2px 6px;margin:-2px -6px;border-radius:6px;font:inherit;color:inherit;cursor:pointer}.lg:hover{background:var(--soft);color:var(--ink)}.lg.add{color:var(--acc);font-weight:600}
+body:not(.ro) .dcell{cursor:pointer}body:not(.ro) .dcell:hover b{color:var(--acc)}
 .sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
 /* day board */
 .day-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
@@ -210,11 +212,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-con
   <div class="brand"><img class="logo" src="favicon.svg" alt=""><div><b>Webb Robotics</b><small>2027 build season</small></div></div>
   <nav id="nav">
     <a href="#timeline">Timeline</a>
-    <a href="#day">Lab day</a>
-    <a href="#calendar">Calendar</a>
     <a href="#tasks">Tasks</a>
     <a href="#people">People</a>
-    <a href="#subteams">Subteams</a>
   </nav>
   <button type="button" id="authBtn" class="btn">Leader sign in</button>
 </div></header>
@@ -316,7 +315,7 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
   let months='',dcells='',shades='';let lastM=-1;
   days.forEach((ds,i)=>{const d=pd(ds);if(d.getMonth()!==lastM){lastM=d.getMonth();months+=`<div style="left:${i*dw}px">${MO[lastM]} ${d.getFullYear()}</div>`}
     const day=S.days[ds]||{};const lb=isLab(ds),ev=day.events;
-    dcells+=`<div class="dcell${lb?'':' off'}${ev?' ev':''}" style="left:${i*dw}px;width:${dw}px" title="${esc(fmt(ds)+(lb?' · '+t12(day.start)+'–'+t12(day.end):' · no meeting')+(ev?' · '+ev:''))}">${dw>=22?WD[d.getDay()][0]:''}<b>${d.getDate()}</b></div>`;
+    dcells+=`<div data-ds="${ds}" class="dcell${lb?'':' off'}${ev?' ev':''}" style="left:${i*dw}px;width:${dw}px" title="${esc(fmt(ds)+(lb?' · '+t12(day.start)+'–'+t12(day.end):' · no meeting')+(ev?' · '+ev:''))}">${dw>=22?WD[d.getDay()][0]:''}<b>${d.getDate()}</b></div>`;
     if(inBreak(ds))shades+=`<i class="brk" style="left:${i*dw}px;width:${dw}px"></i>`;else if(!lb)shades+=`<i style="left:${i*dw}px;width:${dw}px"></i>`;
     if(d.getDay()===1)shades+=`<i class="wl" style="left:${i*dw}px;width:0"></i>`});
   const W=n*dw;let rows='';let grp=null;
@@ -339,13 +338,15 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
     <div class="drow"><div class="glab"></div><div class="trk" style="width:${W}px">${dcells}</div></div></div>
     <div style="position:relative"><div class="shades" style="left:${lw}px;width:${W}px">${shades}</div>${rows||`<p class="empty">No tasks match these filters.</p>`}</div>${today}
   </div></div>
-  <div class="legend">${ORD().filter(o=>o!=='Milestone').map(o=>`<span><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</span>`).join('')}<span><i class="sw" style="background:var(--ink);transform:rotate(45deg)"></i>Milestone</span><span><i class="sw" style="background:var(--shade);border:1px solid var(--line)"></i>No meeting</span><span><i class="sw" style="background:var(--red);border-radius:50%;width:7px;height:7px"></i>Event</span><span>Drag a bar to move it, drag its right end to change the end date, click to edit. A red ! means overdue or a dependency clash.</span></div>`}
+  <div class="legend">${ORD().filter(o=>o!=='Milestone').map(o=>canEdit?`<button type="button" class="lg" data-sub="${esc(o)}" title="Edit ${esc(o)}"><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</button>`:`<span><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</span>`).join('')}${canEdit?'<button type="button" class="lg add" id="addSub">+ Subteam</button>':''}<span><i class="sw" style="background:var(--ink);transform:rotate(45deg)"></i>Milestone</span><span><i class="sw" style="background:var(--shade);border:1px solid var(--line)"></i>No meeting</span><span><i class="sw" style="background:var(--red);border-radius:50%;width:7px;height:7px"></i>Event</span><span>Drag a bar to move it, drag its right end to change the end date, click to edit. A red ! means overdue or a dependency clash.${canEdit?' Click a date to set meeting times, or a subteam to change its color.':''}</span></div>`}
 
 function bindTimeline(){
   $('#fSub').onchange=e=>{filt.sub=e.target.value;render()};$('#fOwn').onchange=e=>{filt.owner=e.target.value;render()};$('#fSt').onchange=e=>{filt.status=e.target.value;render()};
   document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;try{localStorage.setItem('wr-zoom',zoom)}catch(e){};render()});
   $('#addTask').onclick=()=>taskDlg(null);if($('#mine'))$('#mine').onclick=()=>{const n=me().name;filt.owner=filt.owner===n?'':n;render()};
+  document.querySelectorAll('.legend [data-sub]').forEach(b=>b.onclick=()=>subDlg(b.dataset.sub));if($('#addSub'))$('#addSub').onclick=()=>subDlg(null);
   const g=$('#gantt');const c=set();
+  if(canEdit)g.querySelectorAll('.dcell').forEach(d=>d.onclick=()=>dayDlg(d.dataset.ds));
   if(!render.scrolled){render.scrolled=true;const td=Math.max(0,diff(c.chartStart,TODAY<c.chartStart?c.chartStart:TODAY)-3);g.scrollLeft=td*zoom}
   g.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)taskDlg(b.dataset.edit);const d=e.target.closest('.dia');if(d)taskDlg(d.dataset.id)});
   g.querySelectorAll('.bar-t').forEach(bar=>{bar.addEventListener('pointerdown',e=>{if(e.button)return;const t=S.tasks[bar.dataset.id];if(!t)return;if(!canEdit){taskDlg(t.id);return}const resize=e.target.classList.contains('rs');
@@ -356,92 +357,6 @@ function bindTimeline(){
       const n=strip(t);if(myId){n.by=myId;n.at=Date.now()}if(resize){n.end=add(t.end,nd);if(n.end<n.start)n.end=n.start}else{n.start=add(t.start,nd);n.end=add(t.end,nd)}
       await putUndo('tasks/'+t.id,n,`${t.id} moved to ${short(n.start)}–${short(n.end)}`);render()};
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)})})}
-
-/* ---------- lab day board ---------- */
-function labDays(){return Object.keys(S.days).filter(isLab).sort()}
-function defaultDay(){const L=labDays();return L.find(d=>d>=TODAY)||L[L.length-1]||set().kickoff}
-function vDay(){const ds=dayView||defaultDay();const day=S.days[ds]||{};const hrs=hoursOf(day);const L=labDays();const i=L.indexOf(ds);
-  const prev=L.filter(d=>d<ds).pop(),next=L.find(d=>d>ds);
-  const active=taskList().filter(t=>t.subteam!=='Milestone'&&t.start<=ds&&(t.end||t.start)>=ds&&t.status!=='Done');
-  const ms=taskList().filter(t=>t.subteam==='Milestone'&&t.start<=ds&&(t.end||t.start)>=ds);
-  const soon=taskList().filter(t=>t.subteam==='Milestone'&&t.start>ds).slice(0,1)[0];
-  const robot=active.filter(t=>t.robot);const robotSubs=[...new Set(robot.map(t=>t.subteam))];
-  const subs=ORD().filter(s=>s!=='Milestone'&&(active.some(t=>t.subteam===s)||Object.values(S.goals).some(g=>g.date===ds&&g.subteam===s)));
-  const st=students(),men=mentors();const outS=st.filter(p=>isOut(p,ds));
-  const wd=WD[pd(ds).getDay()];const usual=st.filter(p=>!isOut(p,ds)&&new RegExp(wd,'i').test(p.days||''));
-  const card=s=>{const ts=active.filter(t=>t.subteam===s);const g=S.goals[ds+'__'+s]||{};
-    return `<div class="stcard" style="--c:${esc(color(s))}"><h4>${esc(s)}<span class="note">${ts.length} active</span></h4>
-    <ul class="tl">${ts.map(t=>`<li><span class="id">${esc(t.id)}</span><span style="flex:1">${esc(t.name)}${t.robot?' <span class="chip acc">robot</span>':''}</span><span class="note">${esc(t.owner||'no owner')} · ${esc(t.pct||0)}%</span></li>`).join('')||'<li class="note">No scheduled tasks today</li>'}</ul>
-    <div class="goal"><input type="checkbox" ${canEdit?'':'disabled'} data-gdone="${esc(s)}" ${g.done?'checked':''} aria-label="${esc(s)} goal met"><label style="flex:1">Today's goal<textarea ${canEdit?'':'readonly'} data-goal="${esc(s)}" placeholder="What ${esc(s)} will finish by the end of this meeting">${esc(g.text||'')}</textarea></label></div>
-    <label class="rcp">Recap<textarea ${canEdit?'':'readonly'} data-rcp="${esc(s)}" placeholder="${canEdit?`What ${esc(s)} got done, decisions, what's next`:'No recap yet'}">${esc(g.recap||'')}</textarea></label></div>`};
-  return `<div class="bar"><h2>Lab day</h2>
-    <button class="btn" type="button" id="dPrev" ${prev?'':'disabled'}>Previous</button>
-    <input type="date" id="dPick" value="${ds}" aria-label="Pick a day">
-    <button class="btn" type="button" id="dNext" ${next?'':'disabled'}>Next</button>
-    <button class="btn" type="button" id="dToday">Next lab day</button></div>
-  <div class="panel"><div class="dayhead"><span class="big">${esc(fmt(ds))}</span>
-    <span class="chip">${hrs?esc(t12(day.start)+'–'+t12(day.end)+' · '+hrs+' h'):'No meeting scheduled'}</span>
-    ${i>=0?`<span class="chip">Lab day ${i+1} of ${L.length}</span>`:''}
-    ${day.events?`<span class="chip acc">${esc(day.events)}</span>`:''}
-    ${ms.map(m=>`<span class="chip acc">Milestone: ${esc(m.name)}</span>`).join('')}
-    ${soon?`<span class="note">Next milestone: ${esc(soon.name)} · ${esc(fmt(soon.start))} (${diff(ds,soon.start)} days)</span>`:''}
-    <button class="btn q" type="button" id="dEdit" style="margin-left:auto">Edit meeting</button></div>
-  ${robotSubs.length>1?`<div class="sec" style="border-bottom:1px solid var(--line);color:var(--red);font-weight:600">Robot time is shared today: ${esc(robotSubs.join(', '))} all have tasks that need the robot. Agree on a split at convene and post it in Discord.</div>`:''}
-  <div class="day-grid"><div class="sec"><h3>Subteam goals and tasks</h3><div class="st">${subs.map(card).join('')||`<p class="note">Nothing is scheduled today.${canEdit?' Add a goal for a subteam below, or pick another day.':''}</p>`}</div>
-    ${canEdit&&subs.length<ORD().length-1?`<p class="note">Add a goal for another subteam: ${ORD().filter(s=>s!=='Milestone'&&!subs.includes(s)).map(s=>`<button type="button" class="btn q" data-addg="${esc(s)}">${esc(s)}</button>`).join(' ')}</p>`:''}</div>
-  <div class="sec" style="border-left:1px solid var(--line)">
-    <h3>Who's here</h3>
-    <p class="note" style="margin-top:-4px">${outS.length?'Out today: '+esc(outS.map(p=>p.name).join(', ')):'No one has said they are out.'}${usual.length?' Usually in on '+wd+': '+esc(usual.map(p=>p.name).join(', '))+'.':''}</p>
-    <div class="plist">${st.map(p=>`<span class="pp${isOut(p,ds)?' out':''}">${esc(p.name)}${isOut(p,ds)?'<small>out</small>':new RegExp(wd,'i').test(p.days||'')?'<small>usually in</small>':''}</span>`).join('')}</div>
-    <p class="note">Mentors: ${esc(men.map(p=>p.name).join(', '))}. To say you'll be out, add the date to your row on the People tab.</p>
-    <h3 style="margin-top:18px">Whole-team notes</h3>
-    <p class="note" style="margin-top:-4px">Each subteam writes its own recap on its card. Use this for anything that affects everyone.</p>
-    <textarea id="recap" ${canEdit?'':'readonly'} placeholder="${canEdit?'Announcements, schedule changes, shared decisions':'Nothing yet'}">${esc(day.recap||'')}</textarea>
-  </div></div></div>`}
-function bindDay(){const ds=dayView||defaultDay();const L=labDays();
-  $('#dPrev').onclick=()=>{dayView=L.filter(d=>d<ds).pop();render()};$('#dNext').onclick=()=>{dayView=L.find(d=>d>ds);render()};
-  $('#dToday').onclick=()=>{dayView=null;render()};$('#dPick').onchange=e=>{if(e.target.value){dayView=e.target.value;render()}};
-  $('#dEdit').onclick=()=>dayDlg(ds);
-  document.querySelectorAll('[data-goal]').forEach(el=>el.onchange=()=>{const s=el.dataset.goal,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s});g.text=el.value;put('goals/'+k,g).then(ok=>ok&&toast('Goal saved'))});
-  document.querySelectorAll('[data-rcp]').forEach(el=>el.onchange=()=>{const s=el.dataset.rcp,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s,text:''});g.recap=el.value;put('goals/'+k,g).then(ok=>ok&&toast(s+' recap saved'))});
-  document.querySelectorAll('[data-gdone]').forEach(el=>el.onchange=()=>{const s=el.dataset.gdone,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s,text:''});g.done=el.checked;put('goals/'+k,g)});
-  document.querySelectorAll('[data-addg]').forEach(b=>b.onclick=()=>{const s=b.dataset.addg;const k=ds+'__'+s;S.goals[k]={_id:k,date:ds,subteam:s,text:''};render();setTimeout(()=>{const t=document.querySelector(`[data-goal="${CSS.escape(s)}"]`);t&&t.focus()},0)});
-  $('#recap').onchange=e=>{const d=strip(S.days[ds]||{date:ds});d.recap=e.target.value;put('days/'+ds,d).then(ok=>ok&&toast('Notes saved'))}}
-
-/* ---------- calendar ---------- */
-const MOL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-let calTop=null;
-function vCalendar(){const c=set();const L=labDays();
-  const pre=L.filter(d=>d<c.breakStart);const toComp=L.filter(d=>d<c.comp);const hsum=a=>Math.round(a.reduce((x,d)=>x+hoursOf(S.days[d]),0)*10)/10;
-  const left=L.filter(d=>d>=TODAY&&d<c.comp);
-  const s0=pd(TODAY<c.chartStart?TODAY:c.chartStart);const first=new Date(s0.getFullYear(),s0.getMonth(),1);first.setDate(1-first.getDay());
-  const ce=pd(c.comp);const last=new Date(ce.getFullYear(),ce.getMonth()+3,0);
-  const ms=taskList().filter(t=>t.subteam==='Milestone');
-  let rows='';for(let w=new Date(first);w<=last;w.setDate(w.getDate()+7)){let cells='';let mk='';
-    for(let i=0;i<7;i++){const d=new Date(w);d.setDate(d.getDate()+i);const ds=iso(d);const day=S.days[ds]||{};const h=hoursOf(day);const one=d.getDate()===1;if(one)mk=` data-month="${d.getFullYear()}-${d.getMonth()}"`;
-      const outN=students().filter(p=>isOut(p,ds)).length;const due=Object.values(S.tasks).filter(t=>t.subteam!=='Milestone'&&t.end===ds&&t.status!=='Done').length;
-      const pills=[h?`<span class="pl lab">${esc(t12(day.start))}–${esc(t12(day.end))}</span>`:'',
-        ...ms.filter(t=>t.start<=ds&&(t.end||t.start)>=ds).map(t=>`<span class="pl ms">${esc(t.name.split(/[:(,]/)[0].trim())}</span>`),
-        ...String(day.events||'').split(';').map(x=>x.trim()).filter(Boolean).map(x=>`<span class="pl ev">${esc(x)}</span>`)].join('');
-      cells+=`<button type="button" class="cc${d.getMonth()%2?' alt':''}${inBreak(ds)?' brk':''}${ds===TODAY?' td':''}" data-day="${ds}" aria-label="${esc(fmt(ds))}"><span class="dn">${one?`<b>${MO[d.getMonth()]}</b> `:''}<i>${d.getDate()}</i></span>${pills}${due||(outN&&h)?`<span class="mt">${due?due+' due':''}${due&&outN&&h?' · ':''}${outN&&h?outN+' out':''}</span>`:''}</button>`}
-    rows+=`<div class="wk"${mk}>${cells}</div>`}
-  return `<div class="panel calw"><div class="calh"><h2 id="calTitle">Calendar</h2><div class="totals"><span class="tot"><b>${pre.length} days · ${hsum(pre)} h</b>before spring break</span><span class="tot"><b>${toComp.length} days · ${hsum(toComp)} h</b>before ${esc(c.compName)}</span><span class="tot"><b>${left.length}</b>lab days left</span></div><div class="seg" style="margin-left:auto"><button type="button" id="cPrev" aria-label="Previous month">‹</button><button type="button" id="cToday">Today</button><button type="button" id="cNext" aria-label="Next month">›</button></div></div>
-  <div class="cwd">${WD.map(x=>`<span>${x}</span>`).join('')}</div>
-  <div class="cscroll" id="cscroll">${rows}</div></div>`}
-function bindCalendar(){const sc=$('#cscroll');const ms=[...sc.querySelectorAll('[data-month]')];
-  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>dayDlg(b.dataset.day));
-  const cur=()=>{const t=sc.scrollTop+sc.clientHeight*0.35;let m=ms[0];for(const x of ms)if(x.offsetTop<=t)m=x;return m};
-  const title=()=>{const m=cur();if(!m)return;const [y,mo]=m.dataset.month.split('-').map(Number);$('#calTitle').innerHTML=`<b>${MOL[mo]}</b> ${y}`;calTop=sc.scrollTop};
-  const go=m=>{if(m)sc.scrollTo({top:m.offsetTop-sc.offsetTop+ (m.offsetTop>0?0:0),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
-  const goTop=m=>{if(m)sc.scrollTo({top:m.offsetTop,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
-  $('#cPrev').onclick=()=>{const i=ms.indexOf(cur());goTop(ms[Math.max(0,i-1)])};
-  $('#cNext').onclick=()=>{const i=ms.indexOf(cur());goTop(ms[Math.min(ms.length-1,i+1)])};
-  const todayM=()=>{const d=pd(TODAY<set().chartStart?TODAY:TODAY);return ms.find(x=>x.dataset.month===d.getFullYear()+'-'+d.getMonth())};
-  $('#cToday').onclick=()=>{const t=sc.querySelector('.td');if(t)sc.scrollTo({top:t.parentElement.offsetTop-40,behavior:'smooth'})};
-  sc.addEventListener('scroll',()=>{cancelAnimationFrame(title.r);title.r=requestAnimationFrame(title)});
-  sc.addEventListener('keydown',e=>{if(e.key==='PageDown'||e.key==='ArrowRight'&&e.altKey){e.preventDefault();$('#cNext').click()}if(e.key==='PageUp'){e.preventDefault();$('#cPrev').click()}});
-  if(calTop!=null)sc.scrollTop=calTop;else{const ko=pd(set().kickoff);const k=ms.find(x=>x.dataset.month===ko.getFullYear()+'-'+ko.getMonth());const t=TODAY>=set().chartStart?todayM():k;if(t)sc.scrollTop=t.offsetTop}
-  title()}
 
 /* ---------- tasks ---------- */
 function vTasks(){const q=filt.q.toLowerCase();const ts=taskList().filter(t=>(!filt.sub||t.subteam===filt.sub)&&(!filt.status||t.status===filt.status)&&(!q||(t.id+' '+t.name+' '+(t.owner||'')+' '+(t.notes||'')).toLowerCase().includes(q)));
@@ -474,16 +389,6 @@ function bindPeople(){if(isAdmin){$('#addL').onclick=()=>personDlg(null,false,'L
     if(await setEditor(em,true,{person:p._id,name:p.name})&&await put('people/'+p._id,{...strip(p),role:'Leader'}))toast(p.name+' is now a leader and can edit.')});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const m=b.dataset.rm;const pid=(edMap[m]||{}).person;if(await setEditor(m,false)){const q=pid&&S.people[pid];if(q&&LEADROLE(q.role))await put('people/'+pid,{...strip(q),role:q.role==='Mentor'?'Mentor':'Student'});toast('Edit access removed.')}})}
 document.querySelectorAll('[data-person]').forEach(r=>r.onclick=()=>personDlg(r.dataset.person));$('#addP').onclick=()=>personDlg(null)}
-
-/* ---------- subteams ---------- */
-function vSubteams(){return `<div class="bar"><h2>Subteams</h2><button class="btn p" type="button" id="addSub">Add subteam</button></div><div class="cards">${ORD().filter(x=>x!=='Milestone').map(s=>{const ts=Object.values(S.tasks).filter(t=>t.subteam===s);const done=ts.filter(t=>t.status==='Done').length;const od=ts.filter(t=>flags(t).includes('Overdue')).length;const pc=ts.length?Math.round(ts.reduce((a,t)=>a+(+t.pct||0),0)/ts.length):0;
-    const lb=ts.reduce((a,t)=>a+lab(t.start,t.end||t.start).h,0);const nxt=ts.filter(t=>t.status!=='Done'&&(t.end||t.start)>=TODAY).sort((a,b)=>(a.end||'').localeCompare(b.end||''))[0];const st=S.subteams[s]||{};
-    return `<div class="panel card" style="--c:${esc(color(s))}"><h3>${esc(s)}</h3><div class="note">Lead: ${esc(st.lead||'not set')}</div>
-    <div class="kv"><div><b>${ts.length}</b><span>tasks</span></div><div><b>${pc}%</b><span>avg done</span></div><div><b style="${od?'color:var(--red)':''}">${od}</b><span>overdue</span></div></div>
-    <div class="pbar"><i style="width:${pc}%;background:${esc(color(s))}"></i></div>
-    <p class="note">${done} done · ${Math.round(lb)} scheduled lab hours${nxt?`<br>Next due: ${esc(nxt.id)} ${esc(nxt.name)} (${esc(short(nxt.end))})`:''}</p>
-    <button class="btn" type="button" data-sub="${esc(s)}">Edit</button></div>`}).join('')}</div>`}
-function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDlg(b.dataset.sub));$('#addSub').onclick=()=>subDlg(null)}
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg'),df=$('#dform');
@@ -518,9 +423,8 @@ function dayDlg(ds){const d=S.days[ds]||{};openDlg(`<h3>${esc(fmt(ds))}</h3>
   <p class="note" style="margin:0">Leave both empty for no meeting. Lab hours: ${hoursOf(d)}</p>
   <label>Events and conflicts<input type="text" name="events" value="${esc(d.events||'')}"></label>
   <label>Notes<input type="text" name="notes" value="${esc(d.notes||'')}"></label>
-  <button type="button" class="btn" id="goDay">Open this lab day</button>`,
-  f=>{const n=strip(d);Object.assign(n,{date:ds,start:f.start,end:f.end,events:f.events.trim(),notes:f.notes.trim()});return putUndo('days/'+ds,n,fmt(ds)+' saved')});
-  $('#goDay').onclick=()=>{dlg.close();dayView=ds;location.hash='day';render()}}
+`,
+  f=>{const n=strip(d);Object.assign(n,{date:ds,start:f.start,end:f.end,events:f.events.trim(),notes:f.notes.trim()});return putUndo('days/'+ds,n,fmt(ds)+' saved')});}
 const emailOf=p=>{if(!p)return'';const e=Object.keys(edMap).find(k=>edMap[k].person===p._id);if(e)return e;return p.uid&&accts[p.uid]?accts[p.uid]:''};
 function personDlg(pid,self,asRole){const p=pid?S.people[pid]:{role:asRole||'Student'};const mine=!!(pid&&myId&&p.uid===myId);const role=asRole||p.role||'Student';const em0=isAdmin?emailOf(p):'';
   openDlg(`<h3>${pid?esc(p.name):asRole?'New leader or mentor':'New person'}</h3>
@@ -563,7 +467,7 @@ function subDlg(s){const st=s?subOf(s)||{name:s,color:'c9'}:{color:SLOTS.find(c=
   df.querySelector('[name=hex]').addEventListener('input',()=>{df.querySelector('[value=custom]').checked=true;upd()});df.oninput=upd;df.onchange=upd;upd()}
 
 /* ---------- router ---------- */
-const VIEWS={timeline:[vTimeline,bindTimeline],day:[vDay,bindDay],calendar:[vCalendar,bindCalendar],tasks:[vTasks,bindTasks],people:[vPeople,bindPeople],subteams:[vSubteams,bindSubteams]};
+const VIEWS={timeline:[vTimeline,bindTimeline],tasks:[vTasks,bindTasks],people:[vPeople,bindPeople]};
 const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'timeline'};
 let pending=false;
 function render(){counts();const r=route();document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'));
