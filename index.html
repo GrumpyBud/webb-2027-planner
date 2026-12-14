@@ -244,6 +244,23 @@ dialog.closing::backdrop{animation:fadeOut .18s var(--ease) forwards}
 @keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
 #toast{display:flex!important;visibility:hidden;opacity:0;transform:translateY(12px);transition:opacity .25s var(--ease),transform .35s var(--ease),visibility 0s .35s}
 #toast.show{visibility:visible;opacity:1;transform:none;transition:opacity .25s var(--ease),transform .35s var(--ease),visibility 0s}
+/* dialog header + mobile sheet */
+.dtop{display:flex;align-items:center;gap:10px}.dtop h3{flex:1;min-width:0}
+.dx{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:var(--soft);color:var(--mute);display:grid;place-items:center;cursor:pointer}.dx:hover{color:var(--ink)}.dx svg{width:14px;height:14px}
+.grab{display:none}
+@keyframes sheetIn{from{transform:translateY(100%)}}@keyframes sheetOut{to{transform:translateY(100%)}}
+@media(max-width:700px){
+  dialog{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;max-height:92dvh;border:0;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 -10px 40px rgba(16,24,40,.2)}
+  dialog form{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding:0 16px;gap:14px;-webkit-overflow-scrolling:touch}
+  .dtop{position:sticky;top:0;z-index:3;background:var(--panel);margin:0 -16px;padding:22px 16px 10px;touch-action:none}
+  .grab{display:block;position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line)}
+  .dx{width:34px;height:34px}
+  .dact{position:sticky;bottom:0;z-index:3;background:var(--panel);margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
+  .dact .btn{flex:1;min-height:46px;font-size:16px}.dact .l{order:3;flex-basis:100%;min-height:38px;font-size:14px}
+  dialog select,dialog input[type=text],dialog input[type=date],dialog input[type=time],dialog input[type=email],dialog textarea{font-size:16px;min-height:44px;width:100%}
+  dialog[open]{animation:sheetIn .42s var(--ease)}dialog.closing{animation:sheetOut .22s var(--ease) forwards}
+  dialog.drag{transition:none!important;animation:none!important}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -287,7 +304,7 @@ function lightCol(c){if(LIGHTSLOTS.has(c))return true;const m=/^#([0-9a-f]{2})([
 const STATUSES=['Not started','In progress','At risk','Blocked','Done'];
 const DEF={chartStart:'2027-01-04',chartEnd:'2027-03-21',kickoff:'2027-01-09',comp:'2027-03-17',compName:'Smoky Mountains Regional',breakStart:'2027-03-07',breakEnd:'2027-03-14',weeklyGoal:4};
 const S={tasks:{},days:{},people:{},goals:{},subteams:{},settings:{}};
-let authName='',myEmail=null,db=null,auth=null,myId=null,isAdmin=false,canEdit=false,editors=[],edMap={},accts={},myEd=null,loaded=false,zoom=26,filt={sub:'',owner:'',status:'',q:''},dayView=null,undoFn=null;
+let authName='',myEmail=null,db=null,auth=null,myId=null,isAdmin=false,canEdit=false,editors=[],edMap={},accts={},myEd=null,loaded=false,zoom=44,filt={sub:'',owner:'',status:'',q:''},dayView=null,undoFn=null;
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -471,13 +488,21 @@ const dlg=$('#dlg'),df=$('#dform');
 const _close=dlg.close.bind(dlg);let closeT=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
 dlg.close=()=>{if(!dlg.open||dlg.classList.contains('closing'))return;if(RM.matches){_close();return}dlg.classList.add('closing');closeT=setTimeout(()=>{dlg.classList.remove('closing');_close()},190)};
 dlg.addEventListener('cancel',e=>{e.preventDefault();dlg.close()});
+{let y0=null,dy=0,t0=0;const sheet=()=>matchMedia('(max-width:700px)').matches;
+  dlg.addEventListener('touchstart',e=>{if(!sheet())return;const top=e.target.closest('.dtop');if(!top&&df.scrollTop>0)return;if(!top&&e.target.closest('input,select,textarea,button'))return;y0=e.touches[0].clientY;dy=0;t0=Date.now()},{passive:true});
+  dlg.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>4){dlg.classList.add('drag');dlg.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
+  dlg.addEventListener('touchend',()=>{if(y0==null)return;y0=null;dlg.classList.remove('drag');const v=dy/Math.max(1,Date.now()-t0);
+    if(dy>110||(dy>40&&v>.5)){dlg.style.transition='transform .22s cubic-bezier(.32,.72,0,1)';dlg.style.transform='translateY(100%)';setTimeout(()=>{dlg.style.transition='';dlg.style.transform='';_close()},220)}
+    else if(dy){dlg.style.transition='transform .3s cubic-bezier(.32,.72,0,1)';dlg.style.transform='';setTimeout(()=>dlg.style.transition='',300)}})}
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
-  dlg.addEventListener('mousedown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(downOut&&e.target===dlg&&out(e))dlg.close();downOut=false})}
+  dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(downOut&&e.target===dlg&&out(e))dlg.close();downOut=false})}
 function openDlg(html,onSave,onDel,editable=canEdit){df.oninput=df.onchange=null;df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
   $('#dCancel').onclick=()=>dlg.close();if(onDel){const b=$('#dDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Click again to delete';b.style.color='var(--red)'}}}
   df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);dlg.close();await onSave(fd)};
   if(!editable){df.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);df.querySelector('[type=submit]').remove();const d=$('#dDel');d&&d.remove();$('#dCancel').textContent='Close'}
-  if(dlg.open){clearTimeout(closeT);dlg.classList.remove('closing');_close()}const h=df.querySelector('h3');if(h){h.tabIndex=-1;h.autofocus=true}
+  {const h=df.querySelector('h3');if(h){const top=document.createElement('div');top.className='dtop';h.replaceWith(top);top.innerHTML='<span class="grab"></span>';top.append(h);
+    const x=document.createElement('button');x.type='button';x.className='dx';x.setAttribute('aria-label','Close');x.innerHTML='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>';x.onclick=()=>dlg.close();top.append(x)}}
+  dlg.style.transform='';if(dlg.open){clearTimeout(closeT);dlg.classList.remove('closing');_close()}const h=df.querySelector('h3');if(h){h.tabIndex=-1;h.autofocus=true}
   dlg.showModal();const touch=matchMedia('(pointer: coarse)').matches;const f=touch?h:df.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button');f&&f.focus({preventScroll:true})}
 const opt=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
 function taskDlg(id){const t=id?S.tasks[id]:{subteam:filt.sub||'Mechanical',status:'Not started',pct:0,start:TODAY<set().kickoff?set().kickoff:TODAY};const owners=['',...students().map(p=>p.name)];if(t.owner&&!owners.includes(t.owner))owners.push(t.owner);
