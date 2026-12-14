@@ -34,10 +34,14 @@ nav a:hover{background:var(--soft);color:var(--ink)}
 nav a[aria-current=page]{background:var(--accs);color:var(--acc);font-weight:600}
 #authBtn{margin-left:auto;flex:none}
 main{padding:20px 20px 32px}
-.counts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.count{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;box-shadow:var(--sh);display:flex;align-items:baseline;gap:8px}
-.count b{font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
-.count small{color:var(--mute);font-size:13px}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.kt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left;font:inherit;color:inherit}
+.kt .kl{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt b{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kt b small{font-size:15px;color:var(--mute);font-weight:600}
+.kt .ks{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt .pbar{margin-top:6px}
+.kt.you{grid-column:span 2;cursor:pointer;background:var(--accs);border-color:transparent}.kt.you .kl,.kt.you .kgo{color:var(--acc)}.kt.you .kgo{font-size:12.5px;font-weight:600;margin-top:4px}.kt.you:hover{filter:brightness(.98)}.kt.you.on{outline:2px solid var(--acc)}
+@media(max-width:700px){.counts{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.kt{padding:9px 12px;border-radius:10px}.kt b{font-size:19px}.kt b small{font-size:13px}.kt .kl,.kt .ks{font-size:12px}.kt.you .kgo{font-size:12px;margin-top:2px}main{padding-top:14px}}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .bar h2{margin:0 auto 0 0;font-size:22px;line-height:1.2;letter-spacing:-.01em}
 select,input[type=text],input[type=date],input[type=time],input[type=search],input[type=email],textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;min-height:38px;box-shadow:var(--sh)}
@@ -213,6 +217,7 @@ body.ro .bar-t{cursor:pointer}
 .lead{color:var(--acc);font-weight:600}.btn.mk{padding:1px 8px;font-size:12px;margin-left:6px}
 footer{padding:8px 20px 40px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:700px){.gbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gbar h2{grid-column:1/3}.gbar #addTask{grid-column:3;grid-row:1}.gbar select{min-width:0;width:100%;padding-left:8px;padding-right:4px;font-size:13px}.gbar .seg{grid-column:1/-1;display:flex}.gbar .seg button{flex:1}}
 @media(max-width:700px){main{padding:14px 12px 28px}.hwrap{padding:8px 12px;gap:8px}nav{order:3;flex-basis:100%}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -312,11 +317,21 @@ function lastOf(path){const [c,id]=path.split('/');const m={tasks:S.tasks,days:S
 const strip=o=>{const c=Object.assign({},o);delete c._id;return c};
 
 /* ---------- header ---------- */
-function counts(){const c=set();const k=diff(TODAY,c.kickoff),s=diff(TODAY,c.comp);
-  const all=Object.values(S.tasks).filter(t=>t.subteam!=='Milestone');const done=all.filter(t=>t.status==='Done').length;
-  const items=[k>0?[k,'days to kickoff']:null,s>0?[s,'days to '+(c.compName.match(/\(([^)]+)\)/)?.[1]||'SMR')]:null,all.length?[Math.round(all.reduce((a,t)=>a+(+t.pct||0),0)/all.length)+'%','of task work done']:null,all.length?[done+'/'+all.length,'tasks done']:null].filter(Boolean);
-  const m=me();if(m)items.push([m.name.split(' ')[0],Object.values(S.tasks).filter(t=>t.owner===m.name&&t.status!=='Done').length+' open tasks for you']);
-  $('#counts').innerHTML=items.map(i=>`<div class="count"><b>${esc(i[0])}</b><small>${esc(i[1])}</small></div>`).join('')}
+function counts(){const box=$('#counts');if(route()!=='timeline'||!loaded||!Object.keys(S.tasks).length){box.innerHTML='';box.style.display='none';return}box.style.display='';
+  const c=set();const k=diff(TODAY,c.kickoff),s=diff(TODAY,c.comp);const cn=c.compName||'Competition';const comp=cn.match(/\(([^)]+)\)/)?.[1]||(cn.length>16?cn.split(/\s+/).map(w=>w[0]).join('').toUpperCase():cn);
+  const all=Object.values(S.tasks).filter(t=>t.subteam!=='Milestone');const done=all.filter(t=>t.status==='Done').length;const pc=all.length?Math.round(all.reduce((a,t)=>a+(+t.pct||0),0)/all.length):0;
+  const open=all.filter(t=>t.status!=='Done');const od=open.filter(t=>t.end&&t.end<TODAY).length;const wk=add(TODAY,7);const due=open.filter(t=>t.end&&t.end>=TODAY&&t.end<=wk).length;
+  const L=Object.keys(S.days).filter(isLab).filter(d=>d>=TODAY&&d<c.comp).length;
+  const tile=(cls,lab,big,sub,extra='')=>`<div class="kt ${cls}"><span class="kl">${lab}</span><b>${big}</b><span class="ks">${sub}</span>${extra}</div>`;
+  const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+  let h='';const m=me();
+  if(m){const mine=open.filter(t=>t.owner===m.name).sort((a,b)=>String(a.end).localeCompare(String(b.end)));const nx=mine[0];const on=filt.owner===m.name;
+    h+=`<button type="button" class="kt you${on?' on':''}" id="kYou" aria-pressed="${on}"><span class="kl">Your tasks</span><b>${mine.length} open</b><span class="ks">${nx?'Next: '+esc(nx.name)+' · due '+esc(short(nx.end)):'Nothing assigned to you yet'}</span><span class="kgo">${on?'Showing only yours · show everyone':'Show only mine on the chart'}</span></button>`}
+  if(k>0)h+=tile('cd','Kickoff',plural(k,'day'),esc(fmt(c.kickoff)));
+  if(s>0)h+=tile('cd',`<span title="${esc(cn)}">${esc(comp)}</span>`,plural(s,'day'),L?plural(L,'lab day')+' left':esc(fmt(c.comp)));
+  h+=tile('pr','Team progress',`${done}<small>/${all.length} done</small>`,`${pc}% of all task work`,`<span class="pbar"><i style="width:${pc}%"></i></span>`);
+  h+=tile('du','Due this week',String(due),od?`<span style="color:var(--red);font-weight:600">${od} overdue</span>`:'Nothing overdue');
+  box.innerHTML=h;const y=$('#kYou');if(y)y.onclick=()=>{filt.owner=filt.owner===m.name?'':m.name;render()}}
 
 /* ---------- timeline ---------- */
 function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const dw=zoom;const lw=window.innerWidth<640?170:330;
@@ -341,7 +356,7 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
     rows+=`<div class="grow"><div class="glab"><span class="id">${esc(t.id)}</span><button type="button" class="nm" data-edit="${esc(t.id)}" title="${esc(t.name)}">${esc(t.name)}</button>${f.length?`<span class="flag" title="${esc(f.join(' · '))}">!</span>`:''}${lw>200&&t.owner?`<span class="ow">${esc(t.owner.split(' ')[0])}</span>`:''}</div><div class="trk" style="width:${W}px">${el}</div></div>`}
   const td=diff(c.chartStart,TODAY);const today=td>=0&&td<n?`<div class="today" style="left:${lw+td*dw+dw/2}px" title="Today"></div>`:'';
   const sel=(id,v,opts,lab)=>`<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
-  return `<div class="bar"><h2>Timeline</h2>${sel('fSub',filt.sub,ORD(),'All subteams')}${sel('fOwn',filt.owner,owners,'All owners')}${sel('fSt',filt.status,STATUSES,'All statuses')}${me()?`<button class="btn" type="button" id="mine" aria-pressed="${filt.owner===me().name}">${filt.owner===me().name?'Show everyone':'Just my tasks'}</button>`:''}
+  return `<div class="bar gbar"><h2>Timeline</h2>${sel('fSub',filt.sub,ORD(),'All subteams')}${sel('fOwn',filt.owner,owners,'All owners')}${sel('fSt',filt.status,STATUSES,'All statuses')}
     <div class="seg" role="group" aria-label="Zoom"><button type="button" data-z="14" aria-pressed="${zoom===14}">Season</button><button type="button" data-z="26" aria-pressed="${zoom===26}">Weeks</button><button type="button" data-z="44" aria-pressed="${zoom===44}">Days</button></div>
     <button class="btn p" type="button" id="addTask">Add task</button></div>
   <div class="panel gantt" id="gantt" style="--lw:${lw}px"><div class="ginner" style="width:${lw+W}px">
@@ -354,7 +369,7 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
 function bindTimeline(){
   $('#fSub').onchange=e=>{filt.sub=e.target.value;render()};$('#fOwn').onchange=e=>{filt.owner=e.target.value;render()};$('#fSt').onchange=e=>{filt.status=e.target.value;render()};
   document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;try{localStorage.setItem('wr-zoom',zoom)}catch(e){};render()});
-  $('#addTask').onclick=()=>taskDlg(null);if($('#mine'))$('#mine').onclick=()=>{const n=me().name;filt.owner=filt.owner===n?'':n;render()};
+  $('#addTask').onclick=()=>taskDlg(null);
   document.querySelectorAll('.legend [data-sub]').forEach(b=>b.onclick=()=>subDlg(b.dataset.sub));if($('#addSub'))$('#addSub').onclick=()=>subDlg(null);
   const g=$('#gantt');const c=set();
   if(canEdit)g.querySelectorAll('.dcell').forEach(d=>d.onclick=()=>dayDlg(d.dataset.ds));
