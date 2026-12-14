@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f5f6f8,#0e1116);--panel:light-dark(#fff,#161a21);--ink:light-dark(#111827,#e8eaee);--mute:light-dark(#6b7280,#9aa3b2);
 --line:light-dark(#e6e8ec,#262c36);--soft:light-dark(#f8f9fb,#12161c);--acc:#2b5ce6;--accs:light-dark(#eaf0ff,#1a2540);--red:#d93b2b;--reds:light-dark(#fdecea,#3a1a17);
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);
 --shade:light-dark(#f1f2f5,#121720);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -82,6 +83,7 @@ textarea{width:100%;min-height:64px;resize:vertical;line-height:1.45}
 .today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2;pointer-events:none}
 .bar-t{position:absolute;top:8px;height:22px;border-radius:6px;z-index:1;cursor:grab;touch-action:none;overflow:hidden;display:flex;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .bar-t .fill{position:absolute;inset:0 auto 0 0;background:rgba(0,0,0,.22)}
+.bar-t.dk .lbl{color:#1a1a1a}.bar-t.dk .fill{background:rgba(0,0,0,.16)}
 .bar-t .lbl{position:relative;font-size:11.5px;font-weight:600;color:#fff;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-t .rs{position:absolute;right:0;top:0;bottom:0;width:10px;cursor:ew-resize}
 .bar-t:hover{filter:brightness(1.08)}
@@ -209,7 +211,8 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} f
 import {FIREBASE_CONFIG} from './config.js';
 {
 const ORDER=['Milestone','Strategy','CAD/Design','Mechanical','Electrical','Software','Drive Team','Business & Outreach'];
-const COLORS={'Milestone':'#141210','Strategy':'#6b4fbb','CAD/Design':'#1f6feb','Mechanical':'#c8371e','Electrical':'#c98a00','Software':'#138a72','Drive Team':'#5a5148','Business & Outreach':'#b0478a'};
+const COLORS={'Milestone':'var(--ink)','Strategy':'var(--c1)','CAD/Design':'var(--c2)','Mechanical':'var(--c3)','Electrical':'var(--c4)','Software':'var(--c5)','Drive Team':'var(--c6)','Business & Outreach':'var(--c7)'};
+const DARKTXT=new Set(['CAD/Design','Mechanical','Electrical','Software']);
 const STATUSES=['Not started','In progress','At risk','Blocked','Done'];
 const DEF={chartStart:'2027-01-04',chartEnd:'2027-03-21',kickoff:'2027-01-09',comp:'2027-03-17',compName:'Smoky Mountains Regional',breakStart:'2027-03-07',breakEnd:'2027-03-14',weeklyGoal:4};
 const S={tasks:{},days:{},people:{},goals:{},subteams:{},settings:{}};
@@ -233,7 +236,7 @@ const hoursOf=day=>{if(!day)return 0;const a=mins(day.start),b=mins(day.end);ret
 const isLab=ds=>hoursOf(S.days[ds])>0;
 const inBreak=ds=>{const c=set();return ds>=c.breakStart&&ds<=c.breakEnd};
 function lab(a,b){let d=0,h=0;if(!a||!b||b<a)return{d,h};for(let x=a;x<=b;x=add(x,1)){const hh=hoursOf(S.days[x]);if(hh){d++;h+=hh}}return{d,h:Math.round(h*10)/10}}
-const color=s=>(S.subteams[s]&&S.subteams[s].color)||COLORS[s]||'#777';
+const color=s=>COLORS[s]||'var(--mute)';
 const students=()=>Object.values(S.people).filter(p=>/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
 const mentors=()=>Object.values(S.people).filter(p=>!/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
 const taskList=()=>Object.values(S.tasks).sort((a,b)=>(ORDER.indexOf(a.subteam)+99)%99-(ORDER.indexOf(b.subteam)+99)%99||String(a.start).localeCompare(String(b.start))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
@@ -284,7 +287,7 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
     let el='';if(t.start&&x2>=0&&x<n){const left=x*dw,w=Math.max(1,x2-x+1)*dw;
       if(t.subteam==='Milestone'){el=x2>x?`<div class="dia span" data-id="${esc(t.id)}" style="left:${left+3}px;width:${w-6}px;background:${esc(color(t.subteam))}" title="${esc(t.name)}"></div>`:`<div class="dia" data-id="${esc(t.id)}" style="left:${left+dw/2-8}px" title="${esc(t.name+' · '+fmt(t.start))}"></div><span class="mlab" style="left:${left+dw/2+14}px">${esc(t.name.split(/[:(,]/)[0].trim())}</span>`}
       else{const cls=t.status==='Done'?' done':t.status==='At risk'?' risk':t.status==='Blocked'?' blk':'';
-        el=`<div class="bar-t${cls}" data-id="${esc(t.id)}" style="left:${left+1}px;width:${w-2}px;background:${esc(color(t.subteam))}" title="${esc(t.id+' · '+t.name+' · '+short(t.start)+'–'+short(t.end)+' · '+(t.status||'')+' '+(t.pct||0)+'%')}"><div class="fill" style="width:${Math.min(100,+t.pct||0)}%"></div><span class="lbl">${w>56?esc(t.name):''}</span><span class="rs"></span></div>`}}
+        el=`<div class="bar-t${cls}${DARKTXT.has(t.subteam)?' dk':''}" data-id="${esc(t.id)}" style="left:${left+1}px;width:${w-2}px;background:${esc(color(t.subteam))}" title="${esc(t.id+' · '+t.name+' · '+short(t.start)+'–'+short(t.end)+' · '+(t.status||'')+' '+(t.pct||0)+'%')}"><div class="fill" style="width:${Math.min(100,+t.pct||0)}%"></div><span class="lbl">${w>56?esc(t.name):''}</span><span class="rs"></span></div>`}}
     const f=flags(t);
     rows+=`<div class="grow"><div class="glab"><span class="id">${esc(t.id)}</span><button type="button" class="nm" data-edit="${esc(t.id)}" title="${esc(t.name)}">${esc(t.name)}</button>${f.length?`<span class="flag" title="${esc(f.join(' · '))}">!</span>`:''}${lw>200&&t.owner?`<span class="ow">${esc(t.owner.split(' ')[0])}</span>`:''}</div><div class="trk" style="width:${W}px">${el}</div></div>`}
   const td=diff(c.chartStart,TODAY);const today=td>=0&&td<n?`<div class="today" style="left:${lw+td*dw+dw/2}px" title="Today"></div>`:'';
@@ -414,7 +417,7 @@ function vSubteams(){return `<div class="bar"><h2>Subteams</h2></div><div class=
     <div class="kv"><div><b>${ts.length}</b><span>tasks</span></div><div><b>${pc}%</b><span>avg done</span></div><div><b style="${od?'color:var(--red)':''}">${od}</b><span>overdue</span></div></div>
     <div class="pbar"><i style="width:${pc}%;background:${esc(color(s))}"></i></div>
     <p class="note">${done} done · ${Math.round(lb)} scheduled lab hours${nxt?`<br>Next due: ${esc(nxt.id)} ${esc(nxt.name)} (${esc(short(nxt.end))})`:''}</p>
-    <button class="btn" type="button" data-sub="${esc(s)}">Edit lead and color</button></div>`}).join('')}</div>`}
+    <button class="btn" type="button" data-sub="${esc(s)}">Edit lead</button></div>`}).join('')}</div>`}
 function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDlg(b.dataset.sub))}
 
 /* ---------- dialogs ---------- */
@@ -461,8 +464,8 @@ function personDlg(pid,self){const p=pid?S.people[pid]:{role:'Student'};openDlg(
     const keep=pid&&p.uid?{uid:p.uid}:self&&myId?{uid:myId}:{};
     return putUndo('people/'+id,{...keep,name:f.name.trim(),role:f.role,subteam:f.subteam,days:f.days.trim(),out:f.out.trim(),avail:f.avail.trim(),focus:f.focus.trim()},f.name+' saved')},
   pid?()=>putUndo('people/'+pid,null,p.name+' removed'):null)}
-function subDlg(s){const st=S.subteams[s]||{};openDlg(`<h3>${esc(s)}</h3><label>Lead<input type="text" name="lead" value="${esc(st.lead||'')}"></label><label>Bar color<input type="color" name="color" value="${esc(color(s))}" style="width:80px;height:44px"></label>`,
-  f=>putUndo('subteams/'+s.replace(/\//g,'-'),{name:s,lead:f.lead.trim(),color:f.color},s+' saved'))}
+function subDlg(s){const st=S.subteams[s]||{};openDlg(`<h3>${esc(s)}</h3><label>Lead<input type="text" name="lead" value="${esc(st.lead||'')}"></label>`,
+  f=>putUndo('subteams/'+s.replace(/\//g,'-'),{name:s,lead:f.lead.trim()},s+' saved'))}
 
 /* ---------- router ---------- */
 const VIEWS={timeline:[vTimeline,bindTimeline],day:[vDay,bindDay],calendar:[vCalendar,bindCalendar],tasks:[vTasks,bindTasks],people:[vPeople,bindPeople],subteams:[vSubteams,bindSubteams]};
