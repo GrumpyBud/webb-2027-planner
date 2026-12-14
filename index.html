@@ -483,6 +483,8 @@ function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onc
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg'),df=$('#dform');
+{let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+  dlg.addEventListener('mousedown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(downOut&&e.target===dlg&&out(e))dlg.close();downOut=false})}
 function openDlg(html,onSave,onDel,editable=canEdit){df.oninput=df.onchange=null;df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
   $('#dCancel').onclick=()=>dlg.close();if(onDel){const b=$('#dDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Click again to delete';b.style.color='var(--red)'}}}
   df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);dlg.close();await onSave(fd)};
