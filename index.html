@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Webb Robotics 2027 build season</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +24,7 @@ header{background:var(--panel);border-bottom:1px solid var(--line);position:stic
 .hwrap,.wrap{max-width:1440px;margin:0 auto}
 .hwrap{display:flex;align-items:center;gap:18px;padding:0 20px;min-height:60px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;flex:none}
-.logo{background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:6px 8px;letter-spacing:.02em}
+.logo{width:30px;height:30px;display:block;flex:none}
 .brand b{display:block;font-size:15px;line-height:1.1}
 .brand small{color:var(--mute);font-size:12px}
 nav{display:flex;gap:2px;align-items:center;flex:1;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
@@ -181,7 +182,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-con
 </head>
 <body>
 <header><div class="hwrap">
-  <div class="brand"><span class="logo">1466</span><div><b>Webb Robotics</b><small>2027 build season</small></div></div>
+  <div class="brand"><img class="logo" src="favicon.svg" alt=""><div><b>Webb Robotics</b><small>2027 build season</small></div></div>
   <nav id="nav">
     <a href="#timeline">Timeline</a>
     <a href="#day">Lab day</a>
@@ -357,10 +358,10 @@ function bindDay(){const ds=dayView||defaultDay();const L=labDays();
   $('#dPrev').onclick=()=>{dayView=L.filter(d=>d<ds).pop();render()};$('#dNext').onclick=()=>{dayView=L.find(d=>d>ds);render()};
   $('#dToday').onclick=()=>{dayView=null;render()};$('#dPick').onchange=e=>{if(e.target.value){dayView=e.target.value;render()}};
   $('#dEdit').onclick=()=>dayDlg(ds);
-  document.querySelectorAll('[data-goal]').forEach(el=>el.onchange=()=>{const s=el.dataset.goal,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s});g.text=el.value;put('goals/'+k,g)});
+  document.querySelectorAll('[data-goal]').forEach(el=>el.onchange=()=>{const s=el.dataset.goal,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s});g.text=el.value;put('goals/'+k,g).then(ok=>ok&&toast('Goal saved'))});
   document.querySelectorAll('[data-gdone]').forEach(el=>el.onchange=()=>{const s=el.dataset.gdone,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s,text:''});g.done=el.checked;put('goals/'+k,g)});
   document.querySelectorAll('[data-addg]').forEach(b=>b.onclick=()=>{const s=b.dataset.addg;const k=ds+'__'+s;S.goals[k]={_id:k,date:ds,subteam:s,text:''};render();setTimeout(()=>{const t=document.querySelector(`[data-goal="${CSS.escape(s)}"]`);t&&t.focus()},0)});
-  $('#recap').onchange=e=>{const d=strip(S.days[ds]||{date:ds});d.recap=e.target.value;put('days/'+ds,d)}}
+  $('#recap').onchange=e=>{const d=strip(S.days[ds]||{date:ds});d.recap=e.target.value;put('days/'+ds,d).then(ok=>ok&&toast('Recap saved'))}}
 
 /* ---------- calendar ---------- */
 function vCalendar(){const c=set();const L=labDays();
@@ -420,7 +421,7 @@ function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onc
 const dlg=$('#dlg'),df=$('#dform');
 function openDlg(html,onSave,onDel){df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
   $('#dCancel').onclick=()=>dlg.close();if(onDel){const b=$('#dDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Click again to delete';b.style.color='var(--red)'}}}
-  df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);if(await onSave(fd)!==false)dlg.close()};
+  df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);dlg.close();await onSave(fd)};
   if(!canEdit){df.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);df.querySelector('[type=submit]').remove();const d=$('#dDel');d&&d.remove();$('#dCancel').textContent='Close'}
   dlg.showModal();const f=df.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button');f&&f.focus()}
 const opt=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
