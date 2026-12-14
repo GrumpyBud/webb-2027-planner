@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webb Robotics 2027 build season</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f6f8,#0e1116);--panel:light-dark(#fff,#161a21);--ink:light-dark(#111827,#e8eaee);--mute:light-dark(#6b7280,#9aa3b2);
+--line:light-dark(#e6e8ec,#262c36);--soft:light-dark(#f8f9fb,#12161c);--acc:#2b5ce6;--accs:light-dark(#eaf0ff,#1a2540);--red:#d93b2b;--reds:light-dark(#fdecea,#3a1a17);
+--shade:light-dark(#f1f2f5,#121720);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hwrap,.wrap{max-width:1440px;margin:0 auto}
+.hwrap{display:flex;align-items:center;gap:18px;padding:0 20px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex:none}
+.logo{background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:8px;padding:6px 8px;letter-spacing:.02em}
+.brand b{display:block;font-size:15px;line-height:1.1}
+.brand small{color:var(--mute);font-size:12px}
+nav{display:flex;gap:2px;align-items:center;flex:1;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;padding:8px 12px;font-weight:500;color:var(--mute);border-radius:8px;font-size:14px}
+nav a:hover{background:var(--soft);color:var(--ink)}
+nav a[aria-current=page]{background:var(--accs);color:var(--acc);font-weight:600}
+#authBtn{margin-left:auto;flex:none}
+main{padding:20px 20px 32px}
+.counts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.count{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;box-shadow:var(--sh);display:flex;align-items:baseline;gap:8px}
+.count b{font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.count small{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar h2{margin:0 auto 0 0;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+select,input[type=text],input[type=date],input[type=time],input[type=search],input[type=email],textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;min-height:38px;box-shadow:var(--sh)}
+textarea{width:100%;min-height:64px;resize:vertical;line-height:1.45}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 14px;min-height:38px;font-weight:600;font-size:14px;box-shadow:var(--sh)}
+.btn:hover{background:var(--soft)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p:hover{filter:brightness(1.08)}
+.btn.q{background:none;border-color:transparent;box-shadow:none;color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);box-shadow:var(--sh)}
+.seg button{border:0;background:none;padding:7px 12px;min-height:36px;font-weight:500;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--accs);color:var(--acc);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
+.note{color:var(--mute);font-size:13px}
+.empty{padding:48px 20px;text-align:center;color:var(--mute)}
+/* gantt */
+.gantt{overflow:auto;max-height:calc(100vh - 250px);min-height:380px;position:relative}
+.ginner{position:relative}
+.grow{display:flex;height:38px}
+.grow.grp{height:34px}
+.glab{position:sticky;left:0;z-index:3;width:var(--lw);flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13.5px;white-space:nowrap;overflow:hidden}
+.grp .glab{font-weight:600;font-size:13px;padding-top:8px}
+.grp .trk{border-top:1px solid var(--line)}
+.glab .id{color:var(--mute);font-size:11.5px;width:42px;flex:none;font-variant-numeric:tabular-nums}
+.glab .nm{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+.glab .nm:hover{color:var(--acc)}
+.glab .ow{flex:none;font-size:11px;font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+.trk{position:relative;flex:none}
+.ghead{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.ghead .glab{z-index:6;font-weight:600;font-size:12px;color:var(--mute)}
+.mrow,.drow{display:flex}
+.mrow .trk div{position:absolute;top:0;height:26px;font-size:12px;font-weight:600;padding:6px 8px 0;white-space:nowrap;color:var(--ink)}
+.drow{height:34px}
+.dcell{position:absolute;top:0;height:34px;font-size:10px;line-height:1.1;text-align:center;padding-top:3px;color:var(--mute)}
+.dcell b{display:block;font-size:11.5px;color:var(--ink);font-weight:600}
+.dcell.off b{color:var(--mute);font-weight:400}
+.dcell.ev::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--red)}
+.shades{position:absolute;top:0;bottom:0;pointer-events:none;z-index:0}
+.shades i{position:absolute;top:0;bottom:0;background:var(--shade)}
+.shades i.brk{background:repeating-linear-gradient(135deg,var(--shade) 0 5px,transparent 5px 10px)}
+.shades i.wl{background:none;border-left:1px dashed var(--line)}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:2;pointer-events:none}
+.bar-t{position:absolute;top:8px;height:22px;border-radius:6px;z-index:1;cursor:grab;touch-action:none;overflow:hidden;display:flex;align-items:center;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.bar-t .fill{position:absolute;inset:0 auto 0 0;background:rgba(0,0,0,.22)}
+.bar-t .lbl{position:relative;font-size:11.5px;font-weight:600;color:#fff;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-t .rs{position:absolute;right:0;top:0;bottom:0;width:10px;cursor:ew-resize}
+.bar-t:hover{filter:brightness(1.08)}
+.bar-t.done{opacity:.5}
+.bar-t.risk{outline:2px solid var(--warn);outline-offset:1px}
+.bar-t.blk{outline:2px solid var(--red);outline-offset:1px}
+.dia{position:absolute;top:11px;width:16px;height:16px;transform:rotate(45deg);background:var(--ink);z-index:1;cursor:pointer;border-radius:3px}
+.mlab{position:absolute;top:11px;font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap;pointer-events:none;z-index:1}
+.dia.span{transform:none;border-radius:8px;top:11px;height:16px}
+.flag{font-size:11px;font-weight:700;color:#fff;background:var(--red);border-radius:99px;width:16px;height:16px;display:grid;place-items:center;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+/* day board */
+.day-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:900px){.day-grid{grid-template-columns:minmax(0,1fr)}.day-grid>.sec+.sec{border-left:0!important;border-top:1px solid var(--line)}}
+.sec{padding:18px 20px}
+.sec h3{margin:0 0 12px;font-size:15px;font-weight:600}
+.dayhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:20px;border-bottom:1px solid var(--line)}
+.dayhead .big{font-size:clamp(24px,3.4vw,32px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin-right:6px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--mute)}
+.chip.acc{background:var(--accs);border-color:transparent;color:var(--acc)}
+.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.stcard{border:1px solid var(--line);border-radius:10px;padding:14px;border-top:4px solid var(--c);background:var(--panel)}
+.stcard h4{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.tl{list-style:none;margin:0 0 10px;padding:0;font-size:13.5px}
+.tl li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.tl li:last-child{border-bottom:0}
+.tl .id{color:var(--mute);width:46px;flex:none;font-size:12px}
+.goal{display:flex;gap:10px;align-items:flex-start}
+.goal input[type=checkbox]{width:18px;height:18px;margin-top:26px;flex:none;accent-color:var(--acc)}
+.goal textarea{min-height:44px}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.pp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;background:var(--soft)}
+.pp.out{opacity:.55;text-decoration:line-through}
+.pp small{color:var(--ok);font-size:11px;font-weight:600}
+.pp.out small{color:var(--red)}
+/* calendar */
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
+.month{padding:16px}
+.month h3{margin:0 0 10px;font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .wd{font-size:11px;color:var(--mute);text-align:center;font-weight:600;padding-bottom:2px}
+.cd{min-height:76px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;font-size:11.5px;line-height:1.3;background:var(--panel);text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.cd:hover{border-color:var(--acc)}
+.cd.blank{border:0;background:none;cursor:default}
+.cd.nomeet{background:var(--shade);border-color:transparent}
+.cd.td{outline:2px solid var(--red);outline-offset:-1px}
+.cd .n{font-weight:700;font-size:12.5px}
+.cd .tm{color:var(--acc);font-weight:600}
+.cd .ev{color:var(--red);font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cd .ot{color:var(--mute)}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tot{padding:14px 16px}
+.tot b{display:block;font-size:24px;line-height:1.2;letter-spacing:-.01em}
+.tot span{font-size:13px;color:var(--mute)}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;background:var(--soft);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--soft)}
+td:first-child,td.nw{white-space:nowrap}
+.stat{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.stat.s-Done{color:var(--ok)}.stat.s-At\ risk{color:var(--warn)}.stat.s-Blocked{color:var(--red)}.stat.s-In\ progress{color:var(--acc)}
+.pbar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;min-width:60px;margin-top:5px}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{padding:18px;border-top:4px solid var(--c)}
+.card h3{margin:0 0 2px;font-size:17px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kv b{display:block;font-size:22px;line-height:1.1}
+.kv span{font-size:12px;color:var(--mute)}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(16,24,40,.25)}
+dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog h3{margin:0;font-size:18px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--mute)}
+label.ck{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500}
+label.ck input{width:18px;height:18px;accent-color:var(--acc)}
+input[type=range]{accent-color:var(--acc)}
+.dact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;padding-top:6px}
+.dact .l{margin-right:auto;color:var(--red)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#f3f4f6;padding:10px 14px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:50;font-size:14px;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast button{background:none;border:1px solid #4b5563;color:#fff;border-radius:6px;padding:4px 10px}
+body.ro #addTask,body.ro #addTask2,body.ro #addP,body.ro [data-sub],body.ro #dEdit,body.ro .rs,body.ro [data-addg]{display:none}
+body.ro .bar-t{cursor:pointer}
+footer{padding:8px 20px 40px;color:var(--mute);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:700px){main{padding:14px 12px 28px}.hwrap{padding:8px 12px;gap:8px}nav{order:3;flex-basis:100%}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="brand"><span class="logo">1466</span><div><b>Webb Robotics</b><small>2027 build season</small></div></div>
+  <nav id="nav">
+    <a href="#timeline">Timeline</a>
+    <a href="#day">Lab day</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#tasks">Tasks</a>
+    <a href="#people">People</a>
+    <a href="#subteams">Subteams</a>
+  </nav>
+  <button type="button" id="authBtn" class="btn">Leader sign in</button>
+</div></header>
+<main><div class="wrap counts" id="counts"></div><div class="wrap" id="view"><p class="empty">Loading the season plan…</p></div></main>
+<footer><div class="wrap">
+  <span id="status">Connecting to shared data…</span>
+  <button class="btn" id="copyTasks" type="button">Copy tasks as a table</button>
+</div></footer>
+
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+<div id="toast" role="status"><span id="tmsg"></span><button type="button" id="tundo">Undo</button></div>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js';
+import {getFirestore,collection,doc,getDoc,onSnapshot,setDoc,deleteDoc,writeBatch} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
+import {FIREBASE_CONFIG} from './config.js';
+{
+const ORDER=['Milestone','Strategy','CAD/Design','Mechanical','Electrical','Software','Drive Team','Business & Outreach'];
+const COLORS={'Milestone':'#141210','Strategy':'#6b4fbb','CAD/Design':'#1f6feb','Mechanical':'#c8371e','Electrical':'#c98a00','Software':'#138a72','Drive Team':'#5a5148','Business & Outreach':'#b0478a'};
+const STATUSES=['Not started','In progress','At risk','Blocked','Done'];
+const DEF={chartStart:'2027-01-04',chartEnd:'2027-03-21',kickoff:'2027-01-09',comp:'2027-03-17',compName:'Smoky Mountains Regional',breakStart:'2027-03-07',breakEnd:'2027-03-14',weeklyGoal:4};
+const S={tasks:{},days:{},people:{},goals:{},subteams:{},settings:{}};
+let authName='',myEmail=null,db=null,auth=null,myId=null,isAdmin=false,canEdit=false,editors=[],loaded=false,zoom=26,filt={sub:'',owner:'',status:'',q:''},dayView=null,undoFn=null;
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const TODAY=iso(new Date());
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=s=>{if(!s)return'';const d=pd(s);return WD[d.getDay()]+' '+(d.getMonth()+1)+'/'+d.getDate()};
+const short=s=>{if(!s)return'';const d=pd(s);return (d.getMonth()+1)+'/'+d.getDate()};
+const mins=t=>{if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+(m||0)};
+const t12=t=>{if(!t)return'';let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+ap};
+const set=()=>Object.assign({},DEF,S.settings.season||{});
+const hoursOf=day=>{if(!day)return 0;const a=mins(day.start),b=mins(day.end);return a!=null&&b!=null&&b>a?(b-a)/60:0};
+const isLab=ds=>hoursOf(S.days[ds])>0;
+const inBreak=ds=>{const c=set();return ds>=c.breakStart&&ds<=c.breakEnd};
+function lab(a,b){let d=0,h=0;if(!a||!b||b<a)return{d,h};for(let x=a;x<=b;x=add(x,1)){const hh=hoursOf(S.days[x]);if(hh){d++;h+=hh}}return{d,h:Math.round(h*10)/10}}
+const color=s=>(S.subteams[s]&&S.subteams[s].color)||COLORS[s]||'#777';
+const students=()=>Object.values(S.people).filter(p=>/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
+const mentors=()=>Object.values(S.people).filter(p=>!/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
+const taskList=()=>Object.values(S.tasks).sort((a,b)=>(ORDER.indexOf(a.subteam)+99)%99-(ORDER.indexOf(b.subteam)+99)%99||String(a.start).localeCompare(String(b.start))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+const deps=t=>String(t.deps||'').split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean);
+function flags(t){const f=[];if(t.status!=='Done'&&t.end&&t.end<TODAY)f.push('Overdue');for(const d of deps(t)){const o=S.tasks[d];if(o&&o.end&&t.end&&o.end>t.end)f.push('Ends before '+d+' is done')}return f}
+function parseOut(str){const out=new Set();for(const part of String(str||'').split(/[,;]/)){const m=part.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\s*-\s*(\d{1,2})\/(\d{1,2}))?$/);if(!m)continue;const y=2027;const a=iso(new Date(y,m[1]-1,+m[2]));const b=m[3]?iso(new Date(y,m[3]-1,+m[4])):a;for(let x=a;x<=b;x=add(x,1))out.add(x)}return out}
+const isOut=(p,ds)=>parseOut(p.out).has(ds);
+const me=()=>myId?Object.values(S.people).find(p=>p.uid===myId):null;
+const whoName=id=>{const p=Object.values(S.people).find(x=>x.uid===id);return p?p.name:'someone'};
+function whoBanner(){if(!myId||!canEdit||me())return'';
+  return `<form class="panel sec" id="who" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b>Welcome! What's your name?</b><span class="note">Teammates will see it on your tasks and edits.</span>
+  <input type="text" id="whoName" value="${esc(authName)}" placeholder="Full name" aria-label="Your full name" style="flex:1;min-width:200px" required><button class="btn p" type="submit">Save</button></form>`}
+function bindWho(){const f=$('#who');if(!f)return;f.onsubmit=async e=>{e.preventDefault();const name=$('#whoName').value.trim();if(!name)return;
+  const ex=Object.values(S.people).find(p=>!p.uid&&p.name.toLowerCase()===name.toLowerCase()&&/student/i.test(p.role||''));
+  const id=ex?ex._id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+(S.people[name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')]?'-'+Date.now().toString(36):'');
+  const d=ex?Object.assign(strip(ex),{uid:myId}):{name,role:'Student leader',uid:myId,subteam:'',days:'',out:'',avail:'',focus:''};
+  if(await put('people/'+id,d))toast('Thanks, '+name.split(' ')[0]+'.')}}
+async function put(path,data){if(!db){toast('The shared plan is not connected.');return false}
+  if(!canEdit){toast(myId?"Your account can't edit yet. Ask the team admin to add your email.":'Sign in as a leader to make changes.');return false}
+  try{const r=doc(db,...path.split('/'));if(data===null)await deleteDoc(r);else await setDoc(r,data);return true}
+  catch(e){toast(/permission/i.test(String(e&&(e.code||e.message)))?"Your account can't edit. Ask the team admin to add your email.":'Could not save: '+(e&&e.message||e));return false}}
+async function putUndo(path,data,msg){const prev=lastOf(path);const ok=await put(path,data);if(ok)toast(msg,()=>put(path,prev?strip(prev):null));return ok}
+function lastOf(path){const [c,id]=path.split('/');const m={tasks:S.tasks,days:S.days,people:S.people,goals:S.goals,subteams:S.subteams,settings:S.settings}[c];return m&&m[id]?JSON.parse(JSON.stringify(m[id])):null}
+const strip=o=>{const c=Object.assign({},o);delete c._id;return c};
+
+/* ---------- header ---------- */
+function counts(){const c=set();const k=diff(TODAY,c.kickoff),s=diff(TODAY,c.comp);
+  const all=Object.values(S.tasks).filter(t=>t.subteam!=='Milestone');const done=all.filter(t=>t.status==='Done').length;
+  const items=[k>0?[k,'days to kickoff']:null,s>0?[s,'days to '+(c.compName.match(/\(([^)]+)\)/)?.[1]||'SMR')]:null,all.length?[Math.round(all.reduce((a,t)=>a+(+t.pct||0),0)/all.length)+'%','of task work done']:null,all.length?[done+'/'+all.length,'tasks done']:null].filter(Boolean);
+  const m=me();if(m)items.push([m.name.split(' ')[0],Object.values(S.tasks).filter(t=>t.owner===m.name&&t.status!=='Done').length+' open tasks for you']);
+  $('#counts').innerHTML=items.map(i=>`<div class="count"><b>${esc(i[0])}</b><small>${esc(i[1])}</small></div>`).join('')}
+
+/* ---------- timeline ---------- */
+function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const dw=zoom;const lw=window.innerWidth<640?170:330;
+  const owners=[...new Set(Object.values(S.tasks).map(t=>t.owner).filter(Boolean))].sort();
+  let ts=taskList().filter(t=>(!filt.sub||t.subteam===filt.sub)&&(!filt.owner||t.owner===filt.owner)&&(!filt.status||t.status===filt.status));
+  const days=[];for(let i=0;i<n;i++)days.push(add(c.chartStart,i));
+  let months='',dcells='',shades='';let lastM=-1;
+  days.forEach((ds,i)=>{const d=pd(ds);if(d.getMonth()!==lastM){lastM=d.getMonth();months+=`<div style="left:${i*dw}px">${MO[lastM]} ${d.getFullYear()}</div>`}
+    const day=S.days[ds]||{};const lb=isLab(ds),ev=day.events;
+    dcells+=`<div class="dcell${lb?'':' off'}${ev?' ev':''}${d.getDay()===1?' wk':''}" style="left:${i*dw}px;width:${dw}px" title="${esc(fmt(ds)+(lb?' · '+t12(day.start)+'–'+t12(day.end):' · no meeting')+(ev?' · '+ev:''))}">${dw>=22?WD[d.getDay()][0]:''}<b>${d.getDate()}</b></div>`;
+    if(inBreak(ds))shades+=`<i class="brk" style="left:${i*dw}px;width:${dw}px"></i>`;else if(!lb)shades+=`<i style="left:${i*dw}px;width:${dw}px"></i>`;
+    if(d.getDay()===1)shades+=`<i class="wl" style="left:${i*dw}px;width:0"></i>`});
+  const W=n*dw;let rows='';let grp=null;
+  for(const t of ts){if(t.subteam!==grp){grp=t.subteam;const g=ts.filter(x=>x.subteam===grp);const pc=g.length?Math.round(g.reduce((a,x)=>a+(+x.pct||0),0)/g.length):0;
+      rows+=`<div class="grow grp"><div class="glab"><span class="sw" style="background:${esc(color(grp))}"></span>${esc(grp)}<span class="note" style="margin-left:auto;font-weight:400">${g.length} · ${pc}%</span></div><div class="trk" style="width:${W}px"></div></div>`}
+    const x=Math.max(0,diff(c.chartStart,t.start)),x2=Math.min(n-1,diff(c.chartStart,t.end||t.start));
+    let el='';if(t.start&&x2>=0&&x<n){const left=x*dw,w=Math.max(1,x2-x+1)*dw;
+      if(t.subteam==='Milestone'){el=x2>x?`<div class="dia span" data-id="${esc(t.id)}" style="left:${left+3}px;width:${w-6}px;background:${esc(color(t.subteam))}" title="${esc(t.name)}"></div>`:`<div class="dia" data-id="${esc(t.id)}" style="left:${left+dw/2-8}px" title="${esc(t.name+' · '+fmt(t.start))}"></div><span class="mlab" style="left:${left+dw/2+14}px">${esc(t.name.split(/[:(,]/)[0].trim())}</span>`}
+      else{const cls=t.status==='Done'?' done':t.status==='At risk'?' risk':t.status==='Blocked'?' blk':'';
+        el=`<div class="bar-t${cls}" data-id="${esc(t.id)}" style="left:${left+1}px;width:${w-2}px;background:${esc(color(t.subteam))}" title="${esc(t.id+' · '+t.name+' · '+short(t.start)+'–'+short(t.end)+' · '+(t.status||'')+' '+(t.pct||0)+'%')}"><div class="fill" style="width:${Math.min(100,+t.pct||0)}%"></div><span class="lbl">${w>56?esc(t.name):''}</span><span class="rs"></span></div>`}}
+    const f=flags(t);
+    rows+=`<div class="grow"><div class="glab"><span class="id">${esc(t.id)}</span><button type="button" class="nm" data-edit="${esc(t.id)}" title="${esc(t.name)}">${esc(t.name)}</button>${f.length?`<span class="flag" title="${esc(f.join(' · '))}">!</span>`:''}${lw>200&&t.owner?`<span class="ow">${esc(t.owner.split(' ')[0])}</span>`:''}</div><div class="trk" style="width:${W}px">${el}</div></div>`}
+  const td=diff(c.chartStart,TODAY);const today=td>=0&&td<n?`<div class="today" style="left:${lw+td*dw+dw/2}px" title="Today"></div>`:'';
+  const sel=(id,v,opts,lab)=>`<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  return `<div class="bar"><h2>Timeline</h2>${sel('fSub',filt.sub,ORDER,'All subteams')}${sel('fOwn',filt.owner,owners,'All owners')}${sel('fSt',filt.status,STATUSES,'All statuses')}${me()?`<button class="btn" type="button" id="mine" aria-pressed="${filt.owner===me().name}">${filt.owner===me().name?'Show everyone':'Just my tasks'}</button>`:''}
+    <div class="seg" role="group" aria-label="Zoom"><button type="button" data-z="14" aria-pressed="${zoom===14}">Season</button><button type="button" data-z="26" aria-pressed="${zoom===26}">Weeks</button><button type="button" data-z="44" aria-pressed="${zoom===44}">Days</button></div>
+    <button class="btn p" type="button" id="addTask">Add task</button></div>
+  <div class="panel gantt" id="gantt" style="--lw:${lw}px"><div class="ginner" style="width:${lw+W}px">
+    <div class="ghead"><div class="mrow"><div class="glab" style="height:24px">Task</div><div class="trk" style="width:${W}px;height:24px">${months}</div></div>
+    <div class="drow"><div class="glab"></div><div class="trk" style="width:${W}px">${dcells}</div></div></div>
+    <div style="position:relative"><div class="shades" style="left:${lw}px;width:${W}px">${shades}</div>${rows||`<p class="empty">No tasks match these filters.</p>`}</div>${today}
+  </div></div>
+  <div class="legend">${ORDER.filter(o=>o!=='Milestone').map(o=>`<span><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</span>`).join('')}<span><i class="sw" style="background:var(--ink);transform:rotate(45deg)"></i>Milestone</span><span><i class="sw" style="background:var(--shade);border:1px solid var(--line)"></i>No meeting</span><span><i class="sw" style="background:var(--red);border-radius:50%;width:7px;height:7px"></i>Event</span><span>Drag a bar to move it, drag its right end to change the end date, click to edit. A red ! means overdue or a dependency clash.</span></div>`}
+
+function bindTimeline(){
+  $('#fSub').onchange=e=>{filt.sub=e.target.value;render()};$('#fOwn').onchange=e=>{filt.owner=e.target.value;render()};$('#fSt').onchange=e=>{filt.status=e.target.value;render()};
+  document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{zoom=+b.dataset.z;try{localStorage.setItem('wr-zoom',zoom)}catch(e){};render()});
+  $('#addTask').onclick=()=>taskDlg(null);if($('#mine'))$('#mine').onclick=()=>{const n=me().name;filt.owner=filt.owner===n?'':n;render()};
+  const g=$('#gantt');const c=set();
+  if(!render.scrolled){render.scrolled=true;const td=Math.max(0,diff(c.chartStart,TODAY<c.chartStart?c.chartStart:TODAY)-3);g.scrollLeft=td*zoom}
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)taskDlg(b.dataset.edit);const d=e.target.closest('.dia');if(d)taskDlg(d.dataset.id)});
+  g.querySelectorAll('.bar-t').forEach(bar=>{bar.addEventListener('pointerdown',e=>{if(e.button)return;const t=S.tasks[bar.dataset.id];if(!t)return;if(!canEdit){taskDlg(t.id);return}const resize=e.target.classList.contains('rs');
+    const x0=e.clientX,L=bar.offsetLeft,Wd=bar.offsetWidth;let moved=0;bar.setPointerCapture(e.pointerId);bar.style.cursor='grabbing';
+    const mv=ev=>{const dx=ev.clientX-x0;if(Math.abs(dx)>3)moved=1;const nd=Math.round(dx/zoom);if(resize)bar.style.width=Math.max(zoom-2,Wd+nd*zoom)+'px';else bar.style.left=(L+nd*zoom)+'px'};
+    const up=async ev=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);bar.style.cursor='';
+      if(!moved){taskDlg(t.id);return}const nd=Math.round((ev.clientX-x0)/zoom);if(!nd){render();return}
+      const n=strip(t);if(myId){n.by=myId;n.at=Date.now()}if(resize){n.end=add(t.end,nd);if(n.end<n.start)n.end=n.start}else{n.start=add(t.start,nd);n.end=add(t.end,nd)}
+      await putUndo('tasks/'+t.id,n,`${t.id} moved to ${short(n.start)}–${short(n.end)}`);render()};
+    bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)})})}
+
+/* ---------- lab day board ---------- */
+function labDays(){return Object.keys(S.days).filter(isLab).sort()}
+function defaultDay(){const L=labDays();return L.find(d=>d>=TODAY)||L[L.length-1]||set().kickoff}
+function vDay(){const ds=dayView||defaultDay();const day=S.days[ds]||{};const hrs=hoursOf(day);const L=labDays();const i=L.indexOf(ds);
+  const prev=L.filter(d=>d<ds).pop(),next=L.find(d=>d>ds);
+  const active=taskList().filter(t=>t.subteam!=='Milestone'&&t.start<=ds&&(t.end||t.start)>=ds&&t.status!=='Done');
+  const ms=taskList().filter(t=>t.subteam==='Milestone'&&t.start<=ds&&(t.end||t.start)>=ds);
+  const soon=taskList().filter(t=>t.subteam==='Milestone'&&t.start>ds).slice(0,1)[0];
+  const robot=active.filter(t=>t.robot);const robotSubs=[...new Set(robot.map(t=>t.subteam))];
+  const subs=ORDER.filter(s=>s!=='Milestone'&&(active.some(t=>t.subteam===s)||Object.values(S.goals).some(g=>g.date===ds&&g.subteam===s)));
+  const st=students(),men=mentors();const outS=st.filter(p=>isOut(p,ds));
+  const wd=WD[pd(ds).getDay()];const usual=st.filter(p=>!isOut(p,ds)&&new RegExp(wd,'i').test(p.days||''));
+  const card=s=>{const ts=active.filter(t=>t.subteam===s);const g=S.goals[ds+'__'+s]||{};
+    return `<div class="stcard" style="--c:${esc(color(s))}"><h4>${esc(s)}<span class="note">${ts.length} active</span></h4>
+    <ul class="tl">${ts.map(t=>`<li><span class="id">${esc(t.id)}</span><span style="flex:1">${esc(t.name)}${t.robot?' <span class="chip acc">robot</span>':''}</span><span class="note">${esc(t.owner||'no owner')} · ${esc(t.pct||0)}%</span></li>`).join('')||'<li class="note">No scheduled tasks today</li>'}</ul>
+    <div class="goal"><input type="checkbox" ${canEdit?'':'disabled'} data-gdone="${esc(s)}" ${g.done?'checked':''} aria-label="${esc(s)} goal met"><label style="flex:1">Today's goal<textarea ${canEdit?'':'readonly'} data-goal="${esc(s)}" placeholder="What ${esc(s)} will finish by the end of this meeting">${esc(g.text||'')}</textarea></label></div></div>`};
+  return `<div class="bar"><h2>Lab day</h2>
+    <button class="btn" type="button" id="dPrev" ${prev?'':'disabled'}>Previous</button>
+    <input type="date" id="dPick" value="${ds}" aria-label="Pick a day">
+    <button class="btn" type="button" id="dNext" ${next?'':'disabled'}>Next</button>
+    <button class="btn" type="button" id="dToday">Next lab day</button></div>
+  <div class="panel"><div class="dayhead"><span class="big">${esc(fmt(ds))}</span>
+    <span class="chip">${hrs?esc(t12(day.start)+'–'+t12(day.end)+' · '+hrs+' h'):'No meeting scheduled'}</span>
+    ${i>=0?`<span class="chip">Lab day ${i+1} of ${L.length}</span>`:''}
+    ${day.events?`<span class="chip acc">${esc(day.events)}</span>`:''}
+    ${ms.map(m=>`<span class="chip acc">Milestone: ${esc(m.name)}</span>`).join('')}
+    ${soon?`<span class="note">Next milestone: ${esc(soon.name)} · ${esc(fmt(soon.start))} (${diff(ds,soon.start)} days)</span>`:''}
+    <button class="btn q" type="button" id="dEdit" style="margin-left:auto">Edit meeting</button></div>
+  ${robotSubs.length>1?`<div class="sec" style="border-bottom:1px solid var(--line);color:var(--red);font-weight:600">Robot time is shared today: ${esc(robotSubs.join(', '))} all have tasks that need the robot. Agree on a split at convene and post it in Discord.</div>`:''}
+  <div class="day-grid"><div class="sec"><h3>Subteam goals and tasks</h3><div class="st">${subs.map(card).join('')||`<p class="note">Nothing is scheduled today.${canEdit?' Add a goal for a subteam below, or pick another day.':''}</p>`}</div>
+    ${canEdit&&subs.length<ORDER.length-1?`<p class="note">Add a goal for another subteam: ${ORDER.filter(s=>s!=='Milestone'&&!subs.includes(s)).map(s=>`<button type="button" class="btn q" data-addg="${esc(s)}">${esc(s)}</button>`).join(' ')}</p>`:''}</div>
+  <div class="sec" style="border-left:1px solid var(--line)">
+    <h3>Who's here</h3>
+    <p class="note" style="margin-top:-4px">${outS.length?'Out today: '+esc(outS.map(p=>p.name).join(', ')):'No one has said they are out.'}${usual.length?' Usually in on '+wd+': '+esc(usual.map(p=>p.name).join(', '))+'.':''}</p>
+    <div class="plist">${st.map(p=>`<span class="pp${isOut(p,ds)?' out':''}">${esc(p.name)}${isOut(p,ds)?'<small>out</small>':new RegExp(wd,'i').test(p.days||'')?'<small>usually in</small>':''}</span>`).join('')}</div>
+    <p class="note">Mentors: ${esc(men.map(p=>p.name).join(', '))}. To say you'll be out, add the date to your row on the People tab.</p>
+    <h3 style="margin-top:18px">Meeting recap</h3>
+    <textarea id="recap" ${canEdit?'':'readonly'} placeholder="What got done, decisions made, what's next. Shows up for anyone who missed today.">${esc(day.recap||'')}</textarea>
+  </div></div></div>`}
+function bindDay(){const ds=dayView||defaultDay();const L=labDays();
+  $('#dPrev').onclick=()=>{dayView=L.filter(d=>d<ds).pop();render()};$('#dNext').onclick=()=>{dayView=L.find(d=>d>ds);render()};
+  $('#dToday').onclick=()=>{dayView=null;render()};$('#dPick').onchange=e=>{if(e.target.value){dayView=e.target.value;render()}};
+  $('#dEdit').onclick=()=>dayDlg(ds);
+  document.querySelectorAll('[data-goal]').forEach(el=>el.onchange=()=>{const s=el.dataset.goal,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s});g.text=el.value;put('goals/'+k,g)});
+  document.querySelectorAll('[data-gdone]').forEach(el=>el.onchange=()=>{const s=el.dataset.gdone,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s,text:''});g.done=el.checked;put('goals/'+k,g)});
+  document.querySelectorAll('[data-addg]').forEach(b=>b.onclick=()=>{const s=b.dataset.addg;const k=ds+'__'+s;S.goals[k]={_id:k,date:ds,subteam:s,text:''};render();setTimeout(()=>{const t=document.querySelector(`[data-goal="${CSS.escape(s)}"]`);t&&t.focus()},0)});
+  $('#recap').onchange=e=>{const d=strip(S.days[ds]||{date:ds});d.recap=e.target.value;put('days/'+ds,d)}}
+
+/* ---------- calendar ---------- */
+function vCalendar(){const c=set();const L=labDays();
+  const pre=L.filter(d=>d<c.breakStart);const toComp=L.filter(d=>d<c.comp);const hsum=a=>Math.round(a.reduce((x,d)=>x+hoursOf(S.days[d]),0)*10)/10;
+  const left=L.filter(d=>d>=TODAY&&d<c.comp);
+  let html=`<div class="bar"><h2>Calendar</h2><span class="note">Lab hours are worked out from each meeting's start and end time. Click a day to change it.</span></div>
+  <div class="totals"><div class="panel tot"><b>${pre.length}</b><span>lab days before spring break</span></div><div class="panel tot"><b>${hsum(pre)}</b><span>lab hours before spring break</span></div><div class="panel tot"><b>${toComp.length} · ${hsum(toComp)} h</b><span>lab days and hours before ${esc(c.compName)}</span></div><div class="panel tot"><b>${left.length}</b><span>lab days left from today</span></div></div><div class="months">`;
+  let m=pd(c.chartStart);m=new Date(m.getFullYear(),m.getMonth(),1);const end=pd(c.chartEnd);
+  while(m<=end){const y=m.getFullYear(),mo=m.getMonth();const first=new Date(y,mo,1).getDay(),nd=new Date(y,mo+1,0).getDate();
+    let cells=WD.map(w=>`<div class="wd">${w}</div>`).join('')+'<div class="cd blank"></div>'.repeat(first);
+    for(let d=1;d<=nd;d++){const ds=iso(new Date(y,mo,d));const day=S.days[ds]||{};const h=hoursOf(day);const outN=students().filter(p=>isOut(p,ds)).length;
+      cells+=`<button type="button" class="cd${h?'':' nomeet'}${ds===TODAY?' td':''}" data-day="${ds}"><span class="n">${d}</span>${h?`<span class="tm">${esc(t12(day.start))}–${esc(t12(day.end))}</span>`:''}${day.events?`<span class="ev">${esc(day.events)}</span>`:''}${outN&&h?`<span class="ot">${outN} out</span>`:''}</button>`}
+    html+=`<div class="panel month"><h3>${MO[mo]} ${y}</h3><div class="cal">${cells}</div></div>`;m=new Date(y,mo+1,1)}
+  return html+'</div>'}
+function bindCalendar(){document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>dayDlg(b.dataset.day))}
+
+/* ---------- tasks ---------- */
+function vTasks(){const q=filt.q.toLowerCase();const ts=taskList().filter(t=>(!filt.sub||t.subteam===filt.sub)&&(!filt.status||t.status===filt.status)&&(!q||(t.id+' '+t.name+' '+(t.owner||'')+' '+(t.notes||'')).toLowerCase().includes(q)));
+  return `<div class="bar"><h2>Tasks</h2><input type="search" id="tq" placeholder="Search tasks" value="${esc(filt.q)}" aria-label="Search tasks">
+  <select id="fSub2" aria-label="Subteam"><option value="">All subteams</option>${ORDER.map(o=>`<option${o===filt.sub?' selected':''}>${esc(o)}</option>`).join('')}</select>
+  <select id="fSt2" aria-label="Status"><option value="">All statuses</option>${STATUSES.map(o=>`<option${o===filt.status?' selected':''}>${esc(o)}</option>`).join('')}</select>
+  <button class="btn p" type="button" id="addTask2">Add task</button></div>
+  <div class="panel scroll"><table class="stack"><thead><tr><th>ID</th><th>Task</th><th>Subteam</th><th>Owner</th><th>Dates</th><th>Status</th><th>Done</th><th>Lab days</th><th>Lab hours</th><th>Depends on</th><th>Deadline</th></tr></thead><tbody>
+  ${ts.map(t=>{const l=lab(t.start,t.end||t.start);const f=flags(t);return `<tr class="click" data-task="${esc(t.id)}"><td>${esc(t.id)}</td><td><b>${esc(t.name)}</b>${t.robot?' <span class="chip acc">robot</span>':''}${f.length?`<div style="color:var(--red);font-size:12px;font-weight:600">${esc(f.join(' · '))}</div>`:''}${t.notes?`<div class="note">${esc(t.notes)}</div>`:''}</td><td class="nw"><span class="sw" style="background:${esc(color(t.subteam))}"></span> ${esc(t.subteam)}</td><td class="nw">${esc(t.owner||'')}</td><td style="white-space:nowrap">${esc(short(t.start))}${t.end&&t.end!==t.start?'–'+esc(short(t.end)):''}</td><td><span class="stat s-${esc(t.status||'Not started')}">${esc(t.status||'Not started')}</span></td><td>${esc(t.pct||0)}%<div class="pbar"><i style="width:${Math.min(100,+t.pct||0)}%"></i></div></td><td>${l.d}</td><td>${l.h}</td><td>${esc(t.deps||'')}</td><td>${t.fixed?'Fixed':'Flexible'}</td></tr>`}).join('')}
+  </tbody></table>${ts.length?'':'<p class="empty">No tasks match.</p>'}</div>`}
+function bindTasks(){const tq=$('#tq');tq.oninput=()=>{filt.q=tq.value;clearTimeout(bindTasks.h);bindTasks.h=setTimeout(()=>{render();const n=$('#tq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
+  $('#fSub2').onchange=e=>{filt.sub=e.target.value;render()};$('#fSt2').onchange=e=>{filt.status=e.target.value;render()};$('#addTask2').onclick=()=>taskDlg(null);
+  document.querySelectorAll('[data-task]').forEach(r=>r.onclick=()=>taskDlg(r.dataset.task))}
+
+/* ---------- people ---------- */
+function vPeople(){const st=students(),men=mentors();const c=set();
+  const row=p=>{const owned=Object.values(S.tasks).filter(t=>t.owner===p.name&&t.status!=='Done').length;
+    return `<tr class="click" data-person="${esc(p._id)}"><td><b>${esc(p.name)}</b><div class="note">${esc(p.role||'')}</div></td><td>${esc(p.subteam||'')}</td><td>${esc(p.days||'')}</td><td>${esc(p.out||'')}</td><td>${owned}</td><td>${esc(p.avail||'')}${p.focus?`<div class="note">${esc(p.focus)}</div>`:''}</td></tr>`};
+  return `<div class="bar"><h2>People</h2><span class="note">Click anyone to edit their days, out dates or notes. </span><button class="btn p" type="button" id="addP">Add person</button></div>
+  <div class="panel scroll"><table class="stack"><thead><tr><th>Name</th><th>Subteam</th><th>Usually in</th><th>Out dates</th><th>Open tasks</th><th>Availability and focus</th></tr></thead><tbody>${st.map(row).join('')}</tbody></table></div>
+  <h3 style="margin:22px 0 8px">Mentors</h3><p class="note" style="margin-top:0">Mentors aren't task owners and don't appear on the timeline.</p>
+  <div class="panel scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Usually in</th><th>Out dates</th><th>Notes</th></tr></thead><tbody>${men.map(p=>`<tr class="click" data-person="${esc(p._id)}"><td><b>${esc(p.name)}</b></td><td>${esc(p.role||'')}</td><td>${esc(p.days||'')}</td><td>${esc(p.out||'')}</td><td>${esc(p.avail||'')}</td></tr>`).join('')}</tbody></table></div>${vAccess()}`}
+function vAccess(){if(!isAdmin)return'';return `<div class="panel sec" style="margin-top:22px"><h3>Who can edit</h3><p class="note" style="margin-top:-4px">Leaders sign in with the Google account listed here. Everyone else can view the site without signing in.</p>
+  <ul class="tl">${[[myEmail,1],...editors.filter(e=>e!==myEmail).map(e=>[e,0])].map(([e,a])=>`<li><span style="flex:1">${esc(e)}</span>${a?'<span class="note">admin</span>':`<button type="button" class="btn q" data-rm="${esc(e)}">Remove</button>`}</li>`).join('')}</ul>
+  <form id="addEd" style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="edMail" placeholder="leader@webbstudent.org" aria-label="Email to add" style="flex:1;min-width:220px"><button class="btn p" type="submit">Add editor</button></form></div>`}
+async function setEditor(m,on){try{const r=doc(db,'editors',m);if(on)await setDoc(r,{added:Date.now()});else await deleteDoc(r);return true}catch(e){toast('Could not save: '+(e&&e.message||e));return false}}
+function bindPeople(){if($('#addEd')){$('#addEd').onsubmit=async e=>{e.preventDefault();const m=$('#edMail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast('That doesn\'t look like an email.');return}if(editors.includes(m))return;if(await setEditor(m,true))toast(m+' can now edit.')};
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const m=b.dataset.rm;if(await setEditor(m,false))toast(m+' removed.')})}
+document.querySelectorAll('[data-person]').forEach(r=>r.onclick=()=>personDlg(r.dataset.person));$('#addP').onclick=()=>personDlg(null)}
+
+/* ---------- subteams ---------- */
+function vSubteams(){return `<div class="bar"><h2>Subteams</h2></div><div class="cards">${ORDER.map(s=>{const ts=Object.values(S.tasks).filter(t=>t.subteam===s);const done=ts.filter(t=>t.status==='Done').length;const od=ts.filter(t=>flags(t).includes('Overdue')).length;const pc=ts.length?Math.round(ts.reduce((a,t)=>a+(+t.pct||0),0)/ts.length):0;
+    const lb=ts.reduce((a,t)=>a+lab(t.start,t.end||t.start).h,0);const nxt=ts.filter(t=>t.status!=='Done'&&(t.end||t.start)>=TODAY).sort((a,b)=>(a.end||'').localeCompare(b.end||''))[0];const st=S.subteams[s]||{};
+    return `<div class="panel card" style="--c:${esc(color(s))}"><h3>${esc(s)}</h3><div class="note">Lead: ${esc(st.lead||'not set')}</div>
+    <div class="kv"><div><b>${ts.length}</b><span>tasks</span></div><div><b>${pc}%</b><span>avg done</span></div><div><b style="${od?'color:var(--red)':''}">${od}</b><span>overdue</span></div></div>
+    <div class="pbar"><i style="width:${pc}%;background:${esc(color(s))}"></i></div>
+    <p class="note">${done} done · ${Math.round(lb)} scheduled lab hours${nxt?`<br>Next due: ${esc(nxt.id)} ${esc(nxt.name)} (${esc(short(nxt.end))})`:''}</p>
+    <button class="btn" type="button" data-sub="${esc(s)}">Edit lead and color</button></div>`}).join('')}</div>`}
+function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDlg(b.dataset.sub))}
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg'),df=$('#dform');
+function openDlg(html,onSave,onDel){df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
+  $('#dCancel').onclick=()=>dlg.close();if(onDel){const b=$('#dDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Click again to delete';b.style.color='var(--red)'}}}
+  df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);if(await onSave(fd)!==false)dlg.close()};
+  if(!canEdit){df.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);df.querySelector('[type=submit]').remove();const d=$('#dDel');d&&d.remove();$('#dCancel').textContent='Close'}
+  dlg.showModal();const f=df.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button');f&&f.focus()}
+const opt=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+function taskDlg(id){const t=id?S.tasks[id]:{subteam:filt.sub||'Mechanical',status:'Not started',pct:0,start:TODAY<set().kickoff?set().kickoff:TODAY};const owners=['',...students().map(p=>p.name)];if(t.owner&&!owners.includes(t.owner))owners.push(t.owner);
+  const l=id?lab(t.start,t.end||t.start):null;
+  openDlg(`<h3>${id?esc(id)+' · edit task':'New task'}</h3>
+  <div class="fg">${id?'':`<label>ID<input type="text" name="id" required placeholder="e.g. ME-7" pattern="[A-Za-z0-9-]+"></label>`}
+  <label>Subteam<select name="subteam">${opt(ORDER,t.subteam)}</select></label></div>
+  <label>Task<input type="text" name="name" required value="${esc(t.name||'')}"></label>
+  <div class="fg"><label>Owner<select name="owner">${opt(owners,t.owner||'')}</select></label><label>Status<select name="status">${opt(STATUSES,t.status)}</select></label>
+  <label>Start<input type="date" name="start" required value="${esc(t.start||'')}"></label><label>End<input type="date" name="end" value="${esc(t.end||t.start||'')}"></label>
+  <label>% done<input type="range" name="pct" min="0" max="100" step="5" value="${esc(t.pct||0)}" oninput="this.nextElementSibling.textContent=this.value+'%'"><span>${esc(t.pct||0)}%</span></label>
+  <label>Depends on<input type="text" name="deps" value="${esc(t.deps||'')}" placeholder="e.g. CAD-2, ME-1"></label></div>
+  <label class="ck"><input type="checkbox" name="robot" ${t.robot?'checked':''}> Needs the robot</label>
+  <label class="ck"><input type="checkbox" name="fixed" ${t.fixed?'checked':''}> Fixed deadline (can't slip)</label>
+  <label>Notes<textarea name="notes">${esc(t.notes||'')}</textarea></label>
+  ${l?`<p class="note" style="margin:0">${l.d} lab days and ${l.h} lab hours fall inside these dates.${t.by?' Last changed by '+esc(whoName(t.by))+(t.at?' on '+esc(fmt(iso(new Date(t.at)))):'')+'.':''}</p>`:''}`,
+  async f=>{const nid=id||String(f.id).trim().toUpperCase();if(!id&&S.tasks[nid]){toast(nid+' already exists.');return false}
+    if(f.end&&f.end<f.start)f.end=f.start;const d={id:nid,subteam:f.subteam,name:f.name.trim(),owner:f.owner,start:f.start,end:f.end||f.start,status:f.status,pct:+f.pct,deps:f.deps.trim(),robot:!!f.robot,fixed:!!f.fixed,notes:f.notes.trim()};if(myId){d.by=myId;d.at=Date.now()}
+    if(d.status==='Done')d.pct=100;return putUndo('tasks/'+nid,d,id?nid+' saved':nid+' added')},
+  id?()=>putUndo('tasks/'+id,null,id+' deleted'):null)}
+function dayDlg(ds){const d=S.days[ds]||{};openDlg(`<h3>${esc(fmt(ds))}</h3>
+  <div class="fg"><label>Meeting starts<input type="time" name="start" value="${esc(d.start||'')}"></label><label>Meeting ends<input type="time" name="end" value="${esc(d.end||'')}"></label></div>
+  <p class="note" style="margin:0">Leave both empty for no meeting. Lab hours: ${hoursOf(d)}</p>
+  <label>Events and conflicts<input type="text" name="events" value="${esc(d.events||'')}"></label>
+  <label>Notes<input type="text" name="notes" value="${esc(d.notes||'')}"></label>
+  <button type="button" class="btn" id="goDay">Open this lab day</button>`,
+  f=>{const n=strip(d);Object.assign(n,{date:ds,start:f.start,end:f.end,events:f.events.trim(),notes:f.notes.trim()});return putUndo('days/'+ds,n,fmt(ds)+' saved')});
+  $('#goDay').onclick=()=>{dlg.close();dayView=ds;location.hash='day';render()}}
+function personDlg(pid,self){const p=pid?S.people[pid]:{role:'Student'};openDlg(`<h3>${pid?esc(p.name):'New person'}</h3>
+  <div class="fg"><label>Full name<input type="text" name="name" required value="${esc(p.name||'')}"></label><label>Role<select name="role">${opt(['Student','Student leader','Mentor'],p.role)}</select></label>
+  <label>Subteam<select name="subteam">${opt(['',...ORDER.filter(o=>o!=='Milestone')],p.subteam||'')}</select></label><label>Usually in<input type="text" name="days" value="${esc(p.days||'')}" placeholder="Mon, Thu, Sat"></label></div>
+  <label>Out dates<input type="text" name="out" value="${esc(p.out||'')}" placeholder="1/23, 2/6, 3/7-3/14"></label>
+  <label>Availability notes<textarea name="avail">${esc(p.avail||'')}</textarea></label>
+  <label>Focus from leadership meetings<input type="text" name="focus" value="${esc(p.focus||'')}"></label>`,
+  f=>{const id=pid||f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(!pid&&S.people[id]){toast(f.name+' is already listed.');return false}
+    const keep=pid&&p.uid?{uid:p.uid}:self&&myId?{uid:myId}:{};
+    return putUndo('people/'+id,{...keep,name:f.name.trim(),role:f.role,subteam:f.subteam,days:f.days.trim(),out:f.out.trim(),avail:f.avail.trim(),focus:f.focus.trim()},f.name+' saved')},
+  pid?()=>putUndo('people/'+pid,null,p.name+' removed'):null)}
+function subDlg(s){const st=S.subteams[s]||{};openDlg(`<h3>${esc(s)}</h3><label>Lead<input type="text" name="lead" value="${esc(st.lead||'')}"></label><label>Bar color<input type="color" name="color" value="${esc(color(s))}" style="width:80px;height:44px"></label>`,
+  f=>putUndo('subteams/'+s.replace(/\//g,'-'),{name:s,lead:f.lead.trim(),color:f.color},s+' saved'))}
+
+/* ---------- router ---------- */
+const VIEWS={timeline:[vTimeline,bindTimeline],day:[vDay,bindDay],calendar:[vCalendar,bindCalendar],tasks:[vTasks,bindTasks],people:[vPeople,bindPeople],subteams:[vSubteams,bindSubteams]};
+const route=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'timeline'};
+let pending=false;
+function render(){counts();const r=route();document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+r?'page':'false'));
+  if(!loaded){return}
+  if(!Object.keys(S.tasks).length&&!Object.keys(S.days).length){$('#view').innerHTML=`<div class="panel empty"><h2 style="color:var(--ink)">No plan loaded yet</h2><p>${isAdmin?'Load the starting plan from the old Google Sheet to begin.':"The season plan hasn't been loaded yet. Check back soon."}</p>${isAdmin?'<button class="btn p" type="button" id="seedBtn">Load the starting plan</button>':''}</div>`;if($('#seedBtn'))$('#seedBtn').onclick=seed;return}
+  const g=$('#gantt');const sl=g?g.scrollLeft:null,st=g?g.scrollTop:null;
+  $('#view').innerHTML=whoBanner()+VIEWS[r][0]();VIEWS[r][1]();bindWho();
+  const g2=$('#gantt');if(g2&&sl!=null){g2.scrollLeft=sl;g2.scrollTop=st}}
+function soon(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/TEXTAREA|INPUT/.test(a.tagName)&&a.type!=='checkbox'){pending=true;return}if(dlg.open){pending=true;return}clearTimeout(soon.h);soon.h=setTimeout(render,60)}
+document.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(soon,50)}});
+dlg.addEventListener('close',()=>{if(pending){pending=false;soon()}});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+try{const z=+localStorage.getItem('wr-zoom');if([14,26,44].includes(z))zoom=z}catch(e){}
+
+/* ---------- copy for sheets ---------- */
+$('#copyTasks').onclick=async()=>{const rows=[['ID','Subteam','Task','Owner','Start','End','Status','% done','Lab days','Lab hours','Depends on','Needs robot','Deadline','Notes']];
+  for(const t of taskList()){const l=lab(t.start,t.end||t.start);rows.push([t.id,t.subteam,t.name,t.owner||'',short(t.start),short(t.end),t.status,(t.pct||0)+'%',l.d,l.h,t.deps||'',t.robot?'Yes':'',t.fixed?'Fixed':'Flexible',t.notes||''])}
+  try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));toast('Copied '+(rows.length-1)+' tasks. Paste into any sheet.')}catch(e){toast("Your browser blocked copying.")}};
+
+/* ---------- boot ---------- */
+async function seed(){const b=$('#seedBtn');b.disabled=true;b.textContent='Loading…';
+  try{const ops=await (await fetch('seed.json')).json();for(let i=0;i<ops.length;i+=400){const wb=writeBatch(db);for(const o of ops.slice(i,i+400))wb.set(doc(db,...o.path.split('/')),o.data);await wb.commit()}toast('Loaded '+ops.length+' items.')}
+  catch(e){b.disabled=false;b.textContent='Load the starting plan';toast('Could not load: '+(e&&e.message||e))}}
+let unAccess=null;
+let unEd=null;
+async function setUser(u){myId=u?u.uid:null;myEmail=u&&u.email?u.email.toLowerCase():null;authName=(u&&u.displayName)||'';isAdmin=false;editors=[];setUser.ed=false;
+  for(const f of [unAccess,unEd])if(f)f();unAccess=unEd=null;
+  if(myEmail){try{await getDoc(doc(db,'config','admin'));isAdmin=true}catch(e){isAdmin=false}
+    if(isAdmin)unEd=onSnapshot(collection(db,'editors'),sn=>{editors=sn.docs.map(d=>d.id).sort();applyAccess()},()=>{});
+    else unAccess=onSnapshot(doc(db,'editors',myEmail),d=>{setUser.ed=d.exists();applyAccess()},()=>{setUser.ed=false;applyAccess()})}
+  applyAccess()}
+function applyAccess(){canEdit=!!myId&&(isAdmin||!!setUser.ed);document.body.classList.toggle('ro',!canEdit);
+  const b=$('#authBtn');b.textContent=myId?'Sign out':'Leader sign in';b.title=myEmail||'';
+  $('#status').textContent=!myId?'You can view everything. Leaders sign in to make changes.':canEdit?'Signed in as '+myEmail+'. Changes save for everyone as you make them.':'Signed in as '+myEmail+", which can't edit yet. Ask the team admin to add it.";render()}
+function boot(){render();
+  if(!FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey){$('#status').textContent='Firebase is not set up yet.';$('#view').innerHTML='<p class="empty">This site is waiting for its Firebase settings.</p>';return}
+  const app=initializeApp(FIREBASE_CONFIG);db=getFirestore(app);auth=getAuth(app);
+  $('#authBtn').onclick=async()=>{try{if(myId)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled/.test(String(e&&e.code)))toast('Sign in failed: '+(e&&e.message||e))}};
+  onAuthStateChanged(auth,setUser);
+  const timer=setTimeout(()=>{if(!loaded)$('#status').textContent='The plan is taking a while to load…'},10000);
+  const map={tasks:'tasks',days:'days',people:'people',goals:'goals',subteams:'subteams',settings:'settings'};const got=new Set();
+  for(const [col,key] of Object.entries(map)){onSnapshot(collection(db,col),snap=>{const o={};snap.forEach(d=>{const v=Object.assign({},d.data());v._id=d.id;if(key==='subteams'&&v.name)o[v.name]=v;else o[d.id]=v});S[key]=o;
+      got.add(col);if(got.size>=Object.keys(map).length&&!loaded){loaded=true;clearTimeout(timer);applyAccess()}else if(loaded)soon()},
+    err=>{clearTimeout(timer);$('#status').textContent='Could not load the plan: '+(err&&err.message||err)})}}
+boot();
+}
+</script>
+</body>
+</html>

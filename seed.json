@@ -1,0 +1,1120 @@
+[
+{
+"op": "set",
+"path": "tasks/MS-1",
+"data": {
+"id": "MS-1",
+"subteam": "Milestone",
+"name": "Kickoff",
+"owner": "",
+"start": "2027-01-09",
+"end": "2027-01-09",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": true,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/MS-2",
+"data": {
+"id": "MS-2",
+"subteam": "Milestone",
+"name": "Strategy Day: game analysis and robot priorities",
+"owner": "",
+"start": "2027-01-10",
+"end": "2027-01-10",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/MS-3",
+"data": {
+"id": "MS-3",
+"subteam": "Milestone",
+"name": "Drivetrain decided, and possibly built",
+"owner": "",
+"start": "2027-01-18",
+"end": "2027-01-18",
+"status": "Not started",
+"pct": 0,
+"deps": "ME-3",
+"robot": false,
+"fixed": true,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/MS-4",
+"data": {
+"id": "MS-4",
+"subteam": "Milestone",
+"name": "Every subsystem mostly final, electrical done",
+"owner": "",
+"start": "2027-01-30",
+"end": "2027-01-30",
+"status": "Not started",
+"pct": 0,
+"deps": "ME-4, EL-3",
+"robot": false,
+"fixed": true,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/MS-5",
+"data": {
+"id": "MS-5",
+"subteam": "Milestone",
+"name": "Code tuned",
+"owner": "",
+"start": "2027-02-06",
+"end": "2027-02-06",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": true,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/MS-6",
+"data": {
+"id": "MS-6",
+"subteam": "Milestone",
+"name": "Last scheduled meeting before spring break",
+"owner": "",
+"start": "2027-03-06",
+"end": "2027-03-06",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/MS-7",
+"data": {
+"id": "MS-7",
+"subteam": "Milestone",
+"name": "First competition: Smoky Mountains Regional (SMR)",
+"owner": "",
+"start": "2027-03-17",
+"end": "2027-03-20",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": true,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/MS-8",
+"data": {
+"id": "MS-8",
+"subteam": "Milestone",
+"name": "First drive: robot fully built and wired (WiFo)",
+"owner": "",
+"start": "2027-01-30",
+"end": "2027-01-30",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/ST-1",
+"data": {
+"id": "ST-1",
+"subteam": "Strategy",
+"name": "Read game manual and rules quiz",
+"owner": "",
+"start": "2027-01-09",
+"end": "2027-01-11",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/ST-2",
+"data": {
+"id": "ST-2",
+"subteam": "Strategy",
+"name": "Robot requirements and priority list",
+"owner": "",
+"start": "2027-01-09",
+"end": "2027-01-11",
+"status": "Not started",
+"pct": 0,
+"deps": "ST-1",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/CAD-1",
+"data": {
+"id": "CAD-1",
+"subteam": "CAD/Design",
+"name": "Concept sketches and prototype ideas",
+"owner": "",
+"start": "2027-01-10",
+"end": "2027-01-14",
+"status": "Not started",
+"pct": 0,
+"deps": "ST-2",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/CAD-2",
+"data": {
+"id": "CAD-2",
+"subteam": "CAD/Design",
+"name": "Drivetrain CAD and parts list",
+"owner": "",
+"start": "2027-01-10",
+"end": "2027-01-16",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/CAD-3",
+"data": {
+"id": "CAD-3",
+"subteam": "CAD/Design",
+"name": "Subsystem CAD (intake, scoring, climber)",
+"owner": "",
+"start": "2027-01-14",
+"end": "2027-01-28",
+"status": "Not started",
+"pct": 0,
+"deps": "CAD-1, ME-2",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/CAD-4",
+"data": {
+"id": "CAD-4",
+"subteam": "CAD/Design",
+"name": "Full robot CAD assembly and packaging",
+"owner": "",
+"start": "2027-01-21",
+"end": "2027-01-30",
+"status": "Not started",
+"pct": 0,
+"deps": "CAD-3",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/ME-1",
+"data": {
+"id": "ME-1",
+"subteam": "Mechanical",
+"name": "Order drivetrain and COTS parts",
+"owner": "",
+"start": "2027-01-11",
+"end": "2027-01-16",
+"status": "Not started",
+"pct": 0,
+"deps": "CAD-2",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/ME-2",
+"data": {
+"id": "ME-2",
+"subteam": "Mechanical",
+"name": "Prototype key mechanisms",
+"owner": "",
+"start": "2027-01-11",
+"end": "2027-01-23",
+"status": "Not started",
+"pct": 0,
+"deps": "CAD-1",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/ME-3",
+"data": {
+"id": "ME-3",
+"subteam": "Mechanical",
+"name": "Build drivetrain",
+"owner": "",
+"start": "2027-01-14",
+"end": "2027-01-18",
+"status": "Not started",
+"pct": 0,
+"deps": "CAD-2, ME-1",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/ME-4",
+"data": {
+"id": "ME-4",
+"subteam": "Mechanical",
+"name": "Fabricate and assemble subsystems",
+"owner": "",
+"start": "2027-01-21",
+"end": "2027-01-30",
+"status": "Not started",
+"pct": 0,
+"deps": "CAD-3",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/ME-6",
+"data": {
+"id": "ME-6",
+"subteam": "Mechanical",
+"name": "Fixes and upgrades from testing",
+"owner": "",
+"start": "2027-02-04",
+"end": "2027-03-06",
+"status": "Not started",
+"pct": 0,
+"deps": "ME-4",
+"robot": true,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/EL-1",
+"data": {
+"id": "EL-1",
+"subteam": "Electrical",
+"name": "Electrical layout (PDH, roboRIO, radio, breakers)",
+"owner": "",
+"start": "2027-01-14",
+"end": "2027-01-21",
+"status": "Not started",
+"pct": 0,
+"deps": "CAD-2",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/EL-2",
+"data": {
+"id": "EL-2",
+"subteam": "Electrical",
+"name": "Wire drivetrain (motors, CAN, power)",
+"owner": "",
+"start": "2027-01-16",
+"end": "2027-01-21",
+"status": "Not started",
+"pct": 0,
+"deps": "ME-3",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/EL-3",
+"data": {
+"id": "EL-3",
+"subteam": "Electrical",
+"name": "Wire full robot",
+"owner": "",
+"start": "2027-01-21",
+"end": "2027-01-30",
+"status": "Not started",
+"pct": 0,
+"deps": "ME-4",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/SW-1",
+"data": {
+"id": "SW-1",
+"subteam": "Software",
+"name": "Off-robot subsystem tuning (each subsystem tuned on the bench before it goes on the robot)",
+"owner": "",
+"start": "2027-01-21",
+"end": "2027-01-30",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": false,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/SW-2",
+"data": {
+"id": "SW-2",
+"subteam": "Software",
+"name": "On-robot code tuning: robot fully working",
+"owner": "",
+"start": "2027-01-30",
+"end": "2027-02-06",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": true,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/SW-3",
+"data": {
+"id": "SW-3",
+"subteam": "Software",
+"name": "Autos and refinement",
+"owner": "",
+"start": "2027-02-06",
+"end": "2027-02-15",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": true,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "tasks/DT-2",
+"data": {
+"id": "DT-2",
+"subteam": "Drive Team",
+"name": "Driver practice",
+"owner": "",
+"start": "2027-02-06",
+"end": "2027-03-06",
+"status": "Not started",
+"pct": 0,
+"deps": "",
+"robot": true,
+"fixed": false,
+"notes": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-04",
+"data": {
+"date": "2027-01-04",
+"start": "",
+"end": "",
+"events": "No School",
+"notes": "Shaded as a lab day on the PDF calendar, but no meeting time is listed",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-07",
+"data": {
+"date": "2027-01-07",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "Before kickoff",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-09",
+"data": {
+"date": "2027-01-09",
+"start": "09:00",
+"end": "17:00",
+"events": "FRC Kickoff",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-10",
+"data": {
+"date": "2027-01-10",
+"start": "13:00",
+"end": "18:00",
+"events": "Strategy Day",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-11",
+"data": {
+"date": "2027-01-11",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-14",
+"data": {
+"date": "2027-01-14",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-15",
+"data": {
+"date": "2027-01-15",
+"start": "16:00",
+"end": "18:00",
+"events": "ThesCon",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-16",
+"data": {
+"date": "2027-01-16",
+"start": "10:00",
+"end": "16:00",
+"events": "ThesCon",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-18",
+"data": {
+"date": "2027-01-18",
+"start": "10:00",
+"end": "16:00",
+"events": "No School",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-21",
+"data": {
+"date": "2027-01-21",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-22",
+"data": {
+"date": "2027-01-22",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-23",
+"data": {
+"date": "2027-01-23",
+"start": "10:00",
+"end": "16:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-24",
+"data": {
+"date": "2027-01-24",
+"start": "",
+"end": "",
+"events": "KISL City Meet?",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-25",
+"data": {
+"date": "2027-01-25",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-27",
+"data": {
+"date": "2027-01-27",
+"start": "",
+"end": "",
+"events": "Shop tour scheduled with Mr. Lin",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-28",
+"data": {
+"date": "2027-01-28",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-29",
+"data": {
+"date": "2027-01-29",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-01-30",
+"data": {
+"date": "2027-01-30",
+"start": "10:00",
+"end": "16:00",
+"events": "WiFo",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-01",
+"data": {
+"date": "2027-02-01",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-04",
+"data": {
+"date": "2027-02-04",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-05",
+"data": {
+"date": "2027-02-05",
+"start": "16:00",
+"end": "18:00",
+"events": "TISCA State",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-06",
+"data": {
+"date": "2027-02-06",
+"start": "10:00",
+"end": "16:00",
+"events": "WBBL Finals; TISCA State; Sci Oly",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-08",
+"data": {
+"date": "2027-02-08",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-11",
+"data": {
+"date": "2027-02-11",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-12",
+"data": {
+"date": "2027-02-12",
+"start": "10:00",
+"end": "16:00",
+"events": "No School",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-13",
+"data": {
+"date": "2027-02-13",
+"start": "10:00",
+"end": "16:00",
+"events": "FTC@Webb",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-14",
+"data": {
+"date": "2027-02-14",
+"start": "",
+"end": "",
+"events": "WV Med Trip",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-15",
+"data": {
+"date": "2027-02-15",
+"start": "10:00",
+"end": "16:00",
+"events": "No School; WV Med Trip",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-16",
+"data": {
+"date": "2027-02-16",
+"start": "",
+"end": "",
+"events": "WV Med Trip",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-17",
+"data": {
+"date": "2027-02-17",
+"start": "",
+"end": "",
+"events": "WV Med Trip",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-18",
+"data": {
+"date": "2027-02-18",
+"start": "16:00",
+"end": "18:00",
+"events": "WV Med Trip",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-19",
+"data": {
+"date": "2027-02-19",
+"start": "16:00",
+"end": "18:00",
+"events": "WV Med Trip",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-20",
+"data": {
+"date": "2027-02-20",
+"start": "10:00",
+"end": "16:00",
+"events": "WV Med Trip",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-22",
+"data": {
+"date": "2027-02-22",
+"start": "16:00",
+"end": "18:00",
+"events": "Tech Week",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-23",
+"data": {
+"date": "2027-02-23",
+"start": "",
+"end": "",
+"events": "Tech Week",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-24",
+"data": {
+"date": "2027-02-24",
+"start": "",
+"end": "",
+"events": "Tech Week",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-25",
+"data": {
+"date": "2027-02-25",
+"start": "16:00",
+"end": "18:00",
+"events": "YIG; Tech Week",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-26",
+"data": {
+"date": "2027-02-26",
+"start": "16:00",
+"end": "18:00",
+"events": "YIG; Spring Play",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-27",
+"data": {
+"date": "2027-02-27",
+"start": "10:00",
+"end": "16:00",
+"events": "YIG; Spring Play",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-02-28",
+"data": {
+"date": "2027-02-28",
+"start": "",
+"end": "",
+"events": "Spring Play",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-01",
+"data": {
+"date": "2027-03-01",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-04",
+"data": {
+"date": "2027-03-04",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-05",
+"data": {
+"date": "2027-03-05",
+"start": "16:00",
+"end": "18:00",
+"events": "",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-06",
+"data": {
+"date": "2027-03-06",
+"start": "10:00",
+"end": "16:00",
+"events": "FTC State",
+"notes": "PDF lists the time with a question mark",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-07",
+"data": {
+"date": "2027-03-07",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-08",
+"data": {
+"date": "2027-03-08",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-09",
+"data": {
+"date": "2027-03-09",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-10",
+"data": {
+"date": "2027-03-10",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-11",
+"data": {
+"date": "2027-03-11",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-12",
+"data": {
+"date": "2027-03-12",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-13",
+"data": {
+"date": "2027-03-13",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-14",
+"data": {
+"date": "2027-03-14",
+"start": "",
+"end": "",
+"events": "Spring break (dates assumed); meetings TBD",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "days/2027-03-17",
+"data": {
+"date": "2027-03-17",
+"start": "",
+"end": "",
+"events": "Smoky Mountains Regional (SMR), first competition",
+"notes": "",
+"recap": ""
+}
+},
+{
+"op": "set",
+"path": "settings/season",
+"data": {
+"chartStart": "2027-01-04",
+"chartEnd": "2027-03-21",
+"kickoff": "2027-01-09",
+"comp": "2027-03-17",
+"compName": "Smoky Mountains Regional",
+"breakStart": "2027-03-07",
+"breakEnd": "2027-03-14",
+"weeklyGoal": 4
+}
+}
+]

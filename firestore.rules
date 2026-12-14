@@ -1,0 +1,25 @@
+rules_version = '2';
+// Template. The live copy is in the Firebase console, with the real admin email
+// in place of ADMIN_EMAIL. Keep the real email out of this repo.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function isAdmin() { return signedIn() && email() == 'ADMIN_EMAIL'; }
+    function isEditor() {
+      return isAdmin() || (signedIn() && exists(/databases/$(database)/documents/editors/$(email())));
+    }
+    // Readable only by the admin; the site uses it to check admin access.
+    match /config/{docId} { allow read, write: if isAdmin(); }
+    // One document per leader email. A leader can see only their own; the admin sees and changes all.
+    match /editors/{em} {
+      allow read: if isAdmin() || (signedIn() && email() == em);
+      allow write: if isAdmin();
+    }
+    // The season plan: anyone can view, only leaders can change.
+    match /{col}/{docId} {
+      allow read: if col != 'config' && col != 'editors';
+      allow write: if col != 'config' && col != 'editors' && isEditor();
+    }
+  }
+}
