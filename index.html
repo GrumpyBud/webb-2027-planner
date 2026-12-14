@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Webb Robotics 2027 build season</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,8 +195,8 @@ input[type=range]{accent-color:var(--acc)}
 .prev.dk{color:#1a1a1a}
 .dact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;padding-top:6px}
 .dact .l{margin-right:auto;color:var(--red)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#f3f4f6;padding:10px 14px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:50;font-size:14px;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
-#toast button{background:none;border:1px solid #4b5563;color:#fff;border-radius:6px;padding:4px 10px}
+#toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom));background:#111827;color:#f3f4f6;padding:10px 14px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:50;font-size:14px;max-width:560px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast button{flex:none;white-space:nowrap;touch-action:manipulation;background:none;border:1px solid #4b5563;color:#fff;border-radius:6px;padding:4px 10px}
 body.ro #addSub,body.ro #addTask,body.ro #addTask2,body.ro #addP,body.ro [data-sub],body.ro #dEdit,body.ro .rs,body.ro [data-addg]{display:none}
 body.ro .bar-t{cursor:pointer}
 .lead{color:var(--acc);font-weight:600}.btn.mk{padding:1px 8px;font-size:12px;margin-left:6px}
