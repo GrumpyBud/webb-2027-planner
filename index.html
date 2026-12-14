@@ -220,6 +220,34 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-con
 @media(max-width:700px){.gbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gbar h2{grid-column:1/3}.gbar #addTask{grid-column:3;grid-row:1}.gbar select{min-width:0;width:100%;padding-left:8px;padding-right:4px;font-size:13px}.gbar .seg{grid-column:1/-1;display:flex}.gbar .seg button{flex:1}}
 @media(max-width:700px){main{padding:14px 12px 28px}.hwrap{padding:8px 12px;gap:8px}nav{order:3;flex-basis:100%}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+/* ---------- motion ---------- */
+:root{--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.36,.64,1)}
+.btn,.seg button,nav a,.lg,.tcard,.kt,.chip,.stat,#authBtn{transition:transform .35s var(--ease),background-color .25s var(--ease),color .25s var(--ease),box-shadow .3s var(--ease),filter .25s var(--ease),border-color .25s var(--ease)}
+.btn:active,.seg button:active,nav a:active,.lg:active,#toast button:active{transform:scale(.96);transition-duration:.1s}
+.tcard:active,.kt.you:active{transform:scale(.985);transition-duration:.12s}
+.kt:not(.you):hover,.tcard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,24,40,.08)}
+.kt.you:hover{transform:translateY(-2px)}
+.pbar i{transition:width .9s var(--ease)}
+.bar-t{transition:filter .2s var(--ease),box-shadow .25s var(--ease),transform .25s var(--ease)}
+.bar-t:hover{box-shadow:0 4px 12px rgba(0,0,0,.18);transform:translateY(-1px)}
+.dia{transition:transform .3s var(--spring)}.dia:not(.span):hover{transform:rotate(45deg) scale(1.2)}
+tr.click{transition:background-color .2s var(--ease)}
+dialog[open]{animation:dlgIn .42s var(--ease)}
+dialog[open]::backdrop{animation:fadeIn .3s var(--ease)}
+dialog.closing{animation:dlgOut .2s var(--ease) forwards}
+dialog.closing::backdrop{animation:fadeOut .2s var(--ease) forwards}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#toast{display:flex!important;visibility:hidden;opacity:0;transform:translateY(16px) scale(.96);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s}
+#toast.show{visibility:visible;opacity:1;transform:none;transition:opacity .3s var(--ease),transform .5s var(--spring),visibility 0s}
+.enter>*{animation:rise .5s var(--ease) both}
+.enter>*:nth-child(2){animation-delay:.04s}.enter>*:nth-child(3){animation-delay:.08s}.enter>*:nth-child(4){animation-delay:.12s}.enter>*:nth-child(n+5){animation-delay:.16s}
+.counts.enter>*:nth-child(2){animation-delay:.05s}.counts.enter>*:nth-child(3){animation-delay:.1s}.counts.enter>*:nth-child(4){animation-delay:.15s}.counts.enter>*:nth-child(5){animation-delay:.2s}
+.tcards.enter .tcard{animation:rise .45s var(--ease) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -310,8 +338,8 @@ async function put(path,data){if(!db){toast('The shared plan is not connected.')
   if(!canEdit&&!own){toast(myId?'Only leaders and mentors can change the plan.':'Sign in to make changes.');return false}
   try{const r=doc(db,...path.split('/'));if(data===null)await deleteDoc(r);else await setDoc(r,data);return true}
   catch(e){toast(/permission/i.test(String(e&&(e.code||e.message)))?"Your account can't make that change.":'Could not save: '+(e&&e.message||e));return false}}
-function toast(msg,undo){const t=$('#toast');$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';t.style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display='none';undoFn=null},undo?6000:3500)}
-$('#tundo').onclick=async()=>{const f=undoFn;$('#toast').style.display='none';undoFn=null;if(f&&await f()!==false)toast('Undone.')};
+function toast(msg,undo){const t=$('#toast');$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';t.classList.remove('show');void t.offsetWidth;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>{t.classList.remove('show');undoFn=null},undo?6000:3500)}
+$('#tundo').onclick=async()=>{const f=undoFn;$('#toast').classList.remove('show');undoFn=null;if(f&&await f()!==false)toast('Undone.')};
 async function putUndo(path,data,msg){const prev=lastOf(path);const ok=await put(path,data);if(ok)toast(msg,()=>put(path,prev?strip(prev):null));return ok}
 function lastOf(path){const [c,id]=path.split('/');const m={tasks:S.tasks,days:S.days,people:S.people,goals:S.goals,subteams:S.subteams,settings:S.settings}[c];return m&&m[id]?JSON.parse(JSON.stringify(m[id])):null}
 const strip=o=>{const c=Object.assign({},o);delete c._id;return c};
@@ -425,13 +453,16 @@ document.querySelectorAll('[data-person]').forEach(r=>r.onclick=()=>personDlg(r.
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg'),df=$('#dform');
+const _close=dlg.close.bind(dlg);let closeT=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
+dlg.close=()=>{if(!dlg.open||dlg.classList.contains('closing'))return;if(RM.matches){_close();return}dlg.classList.add('closing');closeT=setTimeout(()=>{dlg.classList.remove('closing');_close()},190)};
+dlg.addEventListener('cancel',e=>{e.preventDefault();dlg.close()});
 {let downOut=false;const out=e=>{const r=dlg.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
   dlg.addEventListener('mousedown',e=>{downOut=e.target===dlg&&out(e)});dlg.addEventListener('click',e=>{if(downOut&&e.target===dlg&&out(e))dlg.close();downOut=false})}
 function openDlg(html,onSave,onDel,editable=canEdit){df.oninput=df.onchange=null;df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
   $('#dCancel').onclick=()=>dlg.close();if(onDel){const b=$('#dDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Click again to delete';b.style.color='var(--red)'}}}
   df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);dlg.close();await onSave(fd)};
   if(!editable){df.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);df.querySelector('[type=submit]').remove();const d=$('#dDel');d&&d.remove();$('#dCancel').textContent='Close'}
-  dlg.showModal();const f=df.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button');f&&f.focus()}
+  if(dlg.open){clearTimeout(closeT);dlg.classList.remove('closing');_close()}dlg.showModal();const f=df.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button');f&&f.focus()}
 const opt=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
 function taskDlg(id){const t=id?S.tasks[id]:{subteam:filt.sub||'Mechanical',status:'Not started',pct:0,start:TODAY<set().kickoff?set().kickoff:TODAY};const owners=['',...students().map(p=>p.name)];if(t.owner&&!owners.includes(t.owner))owners.push(t.owner);
   const l=id?lab(t.start,t.end||t.start):null;
@@ -512,7 +543,8 @@ function render(){counts();const r=route();document.querySelectorAll('#nav a').f
 function soon(){const a=document.activeElement;if(a&&a.closest&&a.closest('#view')&&/TEXTAREA|INPUT/.test(a.tagName)&&a.type!=='checkbox'){pending=true;return}if(dlg.open){pending=true;return}clearTimeout(soon.h);soon.h=setTimeout(render,60)}
 document.addEventListener('focusout',()=>{if(pending){pending=false;setTimeout(soon,50)}});
 dlg.addEventListener('close',()=>{if(pending){pending=false;soon()}});
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+function enter(){if(RM.matches)return;for(const el of [$('#view'),$('#counts'),$('.tcards')]){if(!el)continue;el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('enter'),900)}}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);enter()});
 try{const z=+localStorage.getItem('wr-zoom');if([14,26,44].includes(z))zoom=z}catch(e){}
 
 /* ---------- copy for sheets ---------- */
@@ -546,7 +578,7 @@ function boot(){render();
   const timer=setTimeout(()=>{if(!loaded)$('#status').textContent='The plan is taking a while to load…'},10000);
   const map={tasks:'tasks',days:'days',people:'people',goals:'goals',subteams:'subteams',settings:'settings'};const got=new Set();
   for(const [col,key] of Object.entries(map)){onSnapshot(collection(db,col),snap=>{const o={};snap.forEach(d=>{const v=Object.assign({},d.data());v._id=d.id;if(v.subteam&&ALIAS[v.subteam])v.subteam=ALIAS[v.subteam];if(key==='people'){if(v.role==='Student leader'||!v.role)v.role='Student';else if(v.role!=='Mentor'&&v.role!=='Leader')v.role=/student/i.test(v.role||'')||!v.role?'Student':'Mentor'}if(key==='subteams'&&ALIAS[v.name])v.name=ALIAS[v.name];if(key==='subteams'&&v.name)o[v.name]=v;else o[d.id]=v});S[key]=o;
-      got.add(col);if(got.size>=Object.keys(map).length&&!loaded){loaded=true;clearTimeout(timer);applyAccess()}else if(loaded)soon()},
+      got.add(col);if(got.size>=Object.keys(map).length&&!loaded){loaded=true;clearTimeout(timer);applyAccess();enter()}else if(loaded)soon()},
     err=>{clearTimeout(timer);$('#status').textContent='Could not load the plan: '+(err&&err.message||err)})}}
 boot();
 }
