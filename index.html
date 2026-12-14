@@ -116,6 +116,7 @@ textarea{width:100%;min-height:64px;resize:vertical;line-height:1.45}
 .goal{display:flex;gap:10px;align-items:flex-start}
 .goal input[type=checkbox]{width:18px;height:18px;margin-top:26px;flex:none;accent-color:var(--acc)}
 .goal textarea{min-height:44px}
+.rcp{display:block;margin:10px 0 0 35px}.rcp textarea{min-height:56px}
 .plist{display:flex;flex-wrap:wrap;gap:6px}
 .pp{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;background:var(--soft)}
 .pp.out{opacity:.55;text-decoration:line-through}
@@ -371,7 +372,8 @@ function vDay(){const ds=dayView||defaultDay();const day=S.days[ds]||{};const hr
   const card=s=>{const ts=active.filter(t=>t.subteam===s);const g=S.goals[ds+'__'+s]||{};
     return `<div class="stcard" style="--c:${esc(color(s))}"><h4>${esc(s)}<span class="note">${ts.length} active</span></h4>
     <ul class="tl">${ts.map(t=>`<li><span class="id">${esc(t.id)}</span><span style="flex:1">${esc(t.name)}${t.robot?' <span class="chip acc">robot</span>':''}</span><span class="note">${esc(t.owner||'no owner')} · ${esc(t.pct||0)}%</span></li>`).join('')||'<li class="note">No scheduled tasks today</li>'}</ul>
-    <div class="goal"><input type="checkbox" ${canEdit?'':'disabled'} data-gdone="${esc(s)}" ${g.done?'checked':''} aria-label="${esc(s)} goal met"><label style="flex:1">Today's goal<textarea ${canEdit?'':'readonly'} data-goal="${esc(s)}" placeholder="What ${esc(s)} will finish by the end of this meeting">${esc(g.text||'')}</textarea></label></div></div>`};
+    <div class="goal"><input type="checkbox" ${canEdit?'':'disabled'} data-gdone="${esc(s)}" ${g.done?'checked':''} aria-label="${esc(s)} goal met"><label style="flex:1">Today's goal<textarea ${canEdit?'':'readonly'} data-goal="${esc(s)}" placeholder="What ${esc(s)} will finish by the end of this meeting">${esc(g.text||'')}</textarea></label></div>
+    <label class="rcp">Recap<textarea ${canEdit?'':'readonly'} data-rcp="${esc(s)}" placeholder="${canEdit?`What ${esc(s)} got done, decisions, what's next`:'No recap yet'}">${esc(g.recap||'')}</textarea></label></div>`};
   return `<div class="bar"><h2>Lab day</h2>
     <button class="btn" type="button" id="dPrev" ${prev?'':'disabled'}>Previous</button>
     <input type="date" id="dPick" value="${ds}" aria-label="Pick a day">
@@ -392,17 +394,19 @@ function vDay(){const ds=dayView||defaultDay();const day=S.days[ds]||{};const hr
     <p class="note" style="margin-top:-4px">${outS.length?'Out today: '+esc(outS.map(p=>p.name).join(', ')):'No one has said they are out.'}${usual.length?' Usually in on '+wd+': '+esc(usual.map(p=>p.name).join(', '))+'.':''}</p>
     <div class="plist">${st.map(p=>`<span class="pp${isOut(p,ds)?' out':''}">${esc(p.name)}${isOut(p,ds)?'<small>out</small>':new RegExp(wd,'i').test(p.days||'')?'<small>usually in</small>':''}</span>`).join('')}</div>
     <p class="note">Mentors: ${esc(men.map(p=>p.name).join(', '))}. To say you'll be out, add the date to your row on the People tab.</p>
-    <h3 style="margin-top:18px">Meeting recap</h3>
-    <textarea id="recap" ${canEdit?'':'readonly'} placeholder="What got done, decisions made, what's next. Shows up for anyone who missed today.">${esc(day.recap||'')}</textarea>
+    <h3 style="margin-top:18px">Whole-team notes</h3>
+    <p class="note" style="margin-top:-4px">Each subteam writes its own recap on its card. Use this for anything that affects everyone.</p>
+    <textarea id="recap" ${canEdit?'':'readonly'} placeholder="${canEdit?'Announcements, schedule changes, shared decisions':'Nothing yet'}">${esc(day.recap||'')}</textarea>
   </div></div></div>`}
 function bindDay(){const ds=dayView||defaultDay();const L=labDays();
   $('#dPrev').onclick=()=>{dayView=L.filter(d=>d<ds).pop();render()};$('#dNext').onclick=()=>{dayView=L.find(d=>d>ds);render()};
   $('#dToday').onclick=()=>{dayView=null;render()};$('#dPick').onchange=e=>{if(e.target.value){dayView=e.target.value;render()}};
   $('#dEdit').onclick=()=>dayDlg(ds);
   document.querySelectorAll('[data-goal]').forEach(el=>el.onchange=()=>{const s=el.dataset.goal,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s});g.text=el.value;put('goals/'+k,g).then(ok=>ok&&toast('Goal saved'))});
+  document.querySelectorAll('[data-rcp]').forEach(el=>el.onchange=()=>{const s=el.dataset.rcp,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s,text:''});g.recap=el.value;put('goals/'+k,g).then(ok=>ok&&toast(s+' recap saved'))});
   document.querySelectorAll('[data-gdone]').forEach(el=>el.onchange=()=>{const s=el.dataset.gdone,k=ds+'__'+s;const g=strip(S.goals[k]||{date:ds,subteam:s,text:''});g.done=el.checked;put('goals/'+k,g)});
   document.querySelectorAll('[data-addg]').forEach(b=>b.onclick=()=>{const s=b.dataset.addg;const k=ds+'__'+s;S.goals[k]={_id:k,date:ds,subteam:s,text:''};render();setTimeout(()=>{const t=document.querySelector(`[data-goal="${CSS.escape(s)}"]`);t&&t.focus()},0)});
-  $('#recap').onchange=e=>{const d=strip(S.days[ds]||{date:ds});d.recap=e.target.value;put('days/'+ds,d).then(ok=>ok&&toast('Recap saved'))}}
+  $('#recap').onchange=e=>{const d=strip(S.days[ds]||{date:ds});d.recap=e.target.value;put('days/'+ds,d).then(ok=>ok&&toast('Notes saved'))}}
 
 /* ---------- calendar ---------- */
 const MOL=['January','February','March','April','May','June','July','August','September','October','November','December'];
