@@ -148,7 +148,7 @@
 "path": "tasks/ST-1",
 "data": {
 "id": "ST-1",
-"subteam": "Strategy",
+"subteam": "Strategy & Scouting",
 "name": "Read game manual and rules quiz",
 "owner": "",
 "start": "2027-01-09",
@@ -166,7 +166,7 @@
 "path": "tasks/ST-2",
 "data": {
 "id": "ST-2",
-"subteam": "Strategy",
+"subteam": "Strategy & Scouting",
 "name": "Robot requirements and priority list",
 "owner": "",
 "start": "2027-01-09",
@@ -184,7 +184,7 @@
 "path": "tasks/CAD-1",
 "data": {
 "id": "CAD-1",
-"subteam": "CAD/Design",
+"subteam": "CAD",
 "name": "Concept sketches and prototype ideas",
 "owner": "",
 "start": "2027-01-10",
@@ -202,7 +202,7 @@
 "path": "tasks/CAD-2",
 "data": {
 "id": "CAD-2",
-"subteam": "CAD/Design",
+"subteam": "CAD",
 "name": "Drivetrain CAD and parts list",
 "owner": "",
 "start": "2027-01-10",
@@ -220,7 +220,7 @@
 "path": "tasks/CAD-3",
 "data": {
 "id": "CAD-3",
-"subteam": "CAD/Design",
+"subteam": "CAD",
 "name": "Subsystem CAD (intake, scoring, climber)",
 "owner": "",
 "start": "2027-01-14",
@@ -238,7 +238,7 @@
 "path": "tasks/CAD-4",
 "data": {
 "id": "CAD-4",
-"subteam": "CAD/Design",
+"subteam": "CAD",
 "name": "Full robot CAD assembly and packaging",
 "owner": "",
 "start": "2027-01-21",
@@ -400,7 +400,7 @@
 "path": "tasks/SW-1",
 "data": {
 "id": "SW-1",
-"subteam": "Software",
+"subteam": "Code",
 "name": "Off-robot subsystem tuning (each subsystem tuned on the bench before it goes on the robot)",
 "owner": "",
 "start": "2027-01-21",
@@ -418,7 +418,7 @@
 "path": "tasks/SW-2",
 "data": {
 "id": "SW-2",
-"subteam": "Software",
+"subteam": "Code",
 "name": "On-robot code tuning: robot fully working",
 "owner": "",
 "start": "2027-01-30",
@@ -436,7 +436,7 @@
 "path": "tasks/SW-3",
 "data": {
 "id": "SW-3",
-"subteam": "Software",
+"subteam": "Code",
 "name": "Autos and refinement",
 "owner": "",
 "start": "2027-02-06",

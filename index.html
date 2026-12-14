@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f5f6f8,#0e1116);--panel:light-dark(#fff,#161a21);--ink:light-dark(#111827,#e8eaee);--mute:light-dark(#6b7280,#9aa3b2);
 --line:light-dark(#e6e8ec,#262c36);--soft:light-dark(#f8f9fb,#12161c);--acc:#2b5ce6;--accs:light-dark(#eaf0ff,#1a2540);--red:#d93b2b;--reds:light-dark(#fdecea,#3a1a17);
---c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--c9:light-dark(#64748b,#94a3b8);
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--c9:light-dark(#0891b2,#1ba3c6);--c10:light-dark(#b45309,#d1711c);
 --shade:light-dark(#f1f2f5,#121720);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -220,14 +220,15 @@ import {getFirestore,collection,doc,getDoc,onSnapshot,setDoc,deleteDoc,writeBatc
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
 import {FIREBASE_CONFIG} from './config.js';
 {
-const DEFSUBS=[['Strategy','c1'],['CAD/Design','c2'],['Mechanical','c3'],['Electrical','c4'],['Software','c5'],['Drive Team','c6'],['Business & Outreach','c7']];
-const SLOTS=['c1','c2','c3','c4','c5','c6','c7','c8','c9'];const LIGHTSLOTS=new Set(['c2','c3','c4','c5']);
+const DEFSUBS=[['Strategy & Scouting','c1'],['CAD','c2'],['Mechanical','c3'],['Electrical','c4'],['Code','c5'],['Drive Team','c6'],['Awards','c7'],['Business','c8'],['Media','c9'],['Outreach','c10']];
+const ALIAS={'Strategy':'Strategy & Scouting','Scouting':'Strategy & Scouting','CAD/Design':'CAD','Software':'Code','Business & Outreach':'Business'};
+const SLOTS=['c1','c2','c3','c4','c5','c6','c7','c8','c9','c10'];const LIGHTSLOTS=new Set(['c2','c3','c4','c5']);
 let subMemo=null,subSrc=null;
 function subList(){if(subSrc===S.subteams&&subMemo)return subMemo;const m=new Map(DEFSUBS.map(([n,c],i)=>[n,{name:n,color:c,order:i}]));
   for(const v of Object.values(S.subteams)){if(!v.name)continue;const o=m.get(v.name)||{name:v.name,color:'c8',order:100};m.set(v.name,Object.assign({},o,v))}
   subSrc=S.subteams;return subMemo=[...m.values()].filter(x=>!x.removed).sort((a,b)=>(a.order??100)-(b.order??100)||a.name.localeCompare(b.name))}
 const ORD=()=>['Milestone',...subList().map(x=>x.name)];
-const cssCol=c=>/^c\d$/.test(c||'')?`var(--${c})`:/^#[0-9a-f]{6}$/i.test(c||'')?c:'var(--mute)';
+const cssCol=c=>/^c\d+$/.test(c||'')?`var(--${c})`:/^#[0-9a-f]{6}$/i.test(c||'')?c:'var(--mute)';
 function lightCol(c){if(LIGHTSLOTS.has(c))return true;const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c||'');if(!m)return false;const [r,g,b]=m.slice(1).map(h=>parseInt(h,16)/255);return 0.2126*r+0.7152*g+0.0722*b>0.5}
 
 const STATUSES=['Not started','In progress','At risk','Blocked','Done'];
@@ -484,7 +485,7 @@ function personDlg(pid,self){const p=pid?S.people[pid]:{role:'Student'};openDlg(
     return putUndo('people/'+id,{...keep,name:f.name.trim(),role:f.role,subteam:f.subteam,days:f.days.trim(),out:f.out.trim(),avail:f.avail.trim(),focus:f.focus.trim()},f.name+' saved')},
   pid?()=>putUndo('people/'+pid,null,p.name+' removed'):null)}
 function subDlg(s){const st=s?subOf(s)||{name:s,color:'c9'}:{color:SLOTS.find(c=>!subList().some(x=>x.color===c))||'c8'};const isNew=!s;const used=s?Object.values(S.tasks).filter(t=>t.subteam===s).length:0;
-  const custom=!/^c\d$/.test(st.color||'');const hex=custom&&/^#/.test(st.color||'')?st.color:'#3b82f6';
+  const custom=!/^c\d+$/.test(st.color||'');const hex=custom&&/^#/.test(st.color||'')?st.color:'#3b82f6';
   openDlg(`<h3>${isNew?'New subteam':esc(s)}</h3>
   ${isNew?'<label>Name<input type="text" name="name" required maxlength="40" placeholder="e.g. Scouting"></label>':''}
   <label>Lead<input type="text" name="lead" value="${esc(st.lead||'')}" placeholder="Who runs it"></label>
@@ -545,7 +546,7 @@ function boot(){render();
   onAuthStateChanged(auth,setUser);
   const timer=setTimeout(()=>{if(!loaded)$('#status').textContent='The plan is taking a while to load…'},10000);
   const map={tasks:'tasks',days:'days',people:'people',goals:'goals',subteams:'subteams',settings:'settings'};const got=new Set();
-  for(const [col,key] of Object.entries(map)){onSnapshot(collection(db,col),snap=>{const o={};snap.forEach(d=>{const v=Object.assign({},d.data());v._id=d.id;if(key==='subteams'&&v.name)o[v.name]=v;else o[d.id]=v});S[key]=o;
+  for(const [col,key] of Object.entries(map)){onSnapshot(collection(db,col),snap=>{const o={};snap.forEach(d=>{const v=Object.assign({},d.data());v._id=d.id;if(v.subteam&&ALIAS[v.subteam])v.subteam=ALIAS[v.subteam];if(key==='subteams'&&ALIAS[v.name])v.name=ALIAS[v.name];if(key==='subteams'&&v.name)o[v.name]=v;else o[d.id]=v});S[key]=o;
       got.add(col);if(got.size>=Object.keys(map).length&&!loaded){loaded=true;clearTimeout(timer);applyAccess()}else if(loaded)soon()},
     err=>{clearTimeout(timer);$('#status').textContent='Could not load the plan: '+(err&&err.message||err)})}}
 boot();
