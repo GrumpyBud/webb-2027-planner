@@ -229,7 +229,7 @@ body.ro .bar-t{cursor:pointer}
 footer{padding:8px 20px 40px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 @media(max-width:700px){.gbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gbar h2{grid-column:1/3}.gbar #addTask{grid-column:3;grid-row:1}.gbar select{min-width:0;width:100%;padding-left:8px;padding-right:4px;font-size:13px}.gbar .seg{grid-column:1/-1;display:flex}.gbar .seg button{flex:1}}
-@media(max-width:700px){main{padding:14px 12px 28px}.hwrap{padding:8px 12px;gap:8px}nav{order:3;flex-basis:100%}}
+@media(max-width:700px){main{padding:14px 12px 28px}.hwrap{padding:6px 12px;gap:6px;min-height:52px;flex-wrap:nowrap}.brand div{display:none}nav{flex:1}nav a{padding:8px 12px;font-size:15px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 
 /* ---------- motion ---------- */
@@ -265,6 +265,8 @@ dialog.closing::backdrop{animation:fadeOut .18s var(--ease) forwards}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 html,body{touch-action:pan-x pan-y}
+.acct{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;font-size:14px}.acct>span{flex:1;min-width:200px}
+html{overscroll-behavior-x:none}body{overflow-x:clip}dialog form{overflow-x:hidden}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -276,7 +278,6 @@ html,body{touch-action:pan-x pan-y}
     <a href="#tasks">Tasks</a>
     <a href="#people">People</a>
   </nav>
-  <button type="button" id="authBtn" class="btn">Leader sign in</button>
 </div></header>
 <main><div class="wrap counts" id="counts"></div><div class="wrap" id="view"><p class="empty">Loading the season plan…</p></div></main>
 <footer><div class="wrap">
@@ -468,7 +469,8 @@ function vPeople(){const st=students(),men=mentors();const c=set();
       ${p.avail?`<div class="pnote">${esc(p.avail)}</div>`:''}
       ${isAdmin&&p.role==='Student'?`<button type="button" class="btn mk2" data-mk="${esc(p._id)}">Make leader</button>`:''}</div>`};
   const mob=`<div class="pcards">${st.map(pc).join('')||'<p class="empty">No one yet. Sign in to add yourself.</p>'}${men.length?`<h3 class="tgh">Mentors</h3>${men.map(pc).join('')}`:''}</div>`;
-  return `<div class="bar pbar2"><h2>People</h2><span class="note">${canEdit?'Click anyone to edit their days, out dates or notes.':myId?'Click your own name to update your days and out dates.':'Sign in to add yourself.'} Leaders and mentors can edit the plan.</span>${isAdmin?'<button class="btn" type="button" id="addL">Add leader or mentor</button>':''}<button class="btn p" type="button" id="addP">Add person</button></div>
+  const acct=`<div class="panel acct">${myId?`<span>Signed in as <b>${esc((me()||{}).name||authName||'you')}</b> <span class="note">${esc(myEmail||'')}</span></span><button type="button" class="btn" id="authBtn">Sign out</button>`:`<span>Sign in with Google to add yourself${''} and keep your days up to date.</span><button type="button" class="btn p" id="authBtn">Sign in</button>`}</div>`;
+  return acct+`<div class="bar pbar2"><h2>People</h2><span class="note">${canEdit?'Click anyone to edit their days, out dates or notes.':myId?'Click your own name to update your days and out dates.':''} Leaders and mentors can edit the plan.</span>${isAdmin?'<button class="btn" type="button" id="addL">Add leader or mentor</button>':''}<button class="btn p" type="button" id="addP">Add person</button></div>
   ${mob}<div class="pdesk">
   <div class="panel scroll"><table class="stack"><thead><tr><th>Name</th><th>Subteam</th><th>Usually in</th><th>Out dates</th><th>Open tasks</th><th>Availability and focus</th></tr></thead><tbody>${st.map(row).join('')}</tbody></table></div>
   <h3 style="margin:22px 0 8px">Mentors</h3><p class="note" style="margin-top:0">Mentors can edit like leaders, but they aren't task owners and don't appear on the timeline.</p>
@@ -477,7 +479,7 @@ function vAccess(){if(!isAdmin)return'';const pn=e=>{const d=edMap[e]||{};const 
   return `<div class="panel sec" style="margin-top:22px"><h3>Who can edit</h3><p class="note" style="margin-top:-4px">Only you see these emails. To give someone edit access, use Make leader, or Add leader or mentor. Everyone else can view without signing in.</p>
   <ul class="tl">${[[myEmail,1],...editors.filter(e=>e!==myEmail).map(e=>[e,0])].map(([e,a])=>`<li><span style="flex:1"><b>${esc(a?(me()||{}).name||'You':pn(e)||'No name yet')}</b> <span class="note">${esc(e)}</span></span>${a?'<span class="note">admin</span>':`<button type="button" class="btn q" data-rm="${esc(e)}">Remove access</button>`}</li>`).join('')}</ul></div>`}
 async function setEditor(m,on,info){try{const r=doc(db,'editors',m);if(on)await setDoc(r,{added:Date.now(),...(info||{})});else await deleteDoc(r);return true}catch(e){toast('Could not save: '+(e&&e.message||e));return false}}
-function bindPeople(){if(isAdmin){$('#addL').onclick=()=>personDlg(null,false,'Leader');
+function bindPeople(){$('#authBtn').onclick=()=>authGo();if(isAdmin){$('#addL').onclick=()=>personDlg(null,false,'Leader');
   document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const p=S.people[b.dataset.mk];const em=emailOf(p);
     if(!em){personDlg(p._id,false,'Leader');return}
     if(await setEditor(em,true,{person:p._id,name:p.name})&&await put('people/'+p._id,{...strip(p),role:'Leader'}))toast(p.name+' is now a leader and can edit.')});
@@ -607,7 +609,7 @@ $('#copyTasks').onclick=async()=>{const rows=[['Subteam','Task','Owner','Start',
 async function seed(){const b=$('#seedBtn');b.disabled=true;b.textContent='Loading…';
   try{const ops=await (await fetch('seed.json')).json();for(let i=0;i<ops.length;i+=400){const wb=writeBatch(db);for(const o of ops.slice(i,i+400))wb.set(doc(db,...o.path.split('/')),o.data);await wb.commit()}toast('Loaded '+ops.length+' items.')}
   catch(e){b.disabled=false;b.textContent='Load the starting plan';toast('Could not load: '+(e&&e.message||e))}}
-let unAccess=null;
+let unAccess=null,authGo=()=>{};
 let unEd=null,unAc=null;
 async function setUser(u){myId=u?u.uid:null;myEmail=u&&u.email?u.email.toLowerCase():null;authName=(u&&u.displayName)||'';isAdmin=false;editors=[];edMap={};accts={};myEd=null;setUser.ed=false;
   for(const f of [unAccess,unEd,unAc])if(f)f();unAccess=unEd=unAc=null;
@@ -619,12 +621,12 @@ async function setUser(u){myId=u?u.uid:null;myEmail=u&&u.email?u.email.toLowerCa
   applyAccess()}
 async function autoLink(){if(!loaded||!canEdit||!myId||me()||!myEd||!myEd.person)return;const p=S.people[myEd.person];if(!p||p.uid)return;if(autoLink.busy)return;autoLink.busy=1;await put('people/'+p._id,{...strip(p),uid:myId});autoLink.busy=0}
 function applyAccess(){canEdit=!!myId&&(isAdmin||!!setUser.ed);document.body.classList.toggle('ro',!canEdit);
-  const b=$('#authBtn');b.textContent=myId?'Sign out':'Sign in';b.title=myEmail||'';
-  $('#status').textContent=!myId?'You can view everything. Sign in to add yourself to People.':canEdit?'Signed in as '+myEmail+'. Changes save for everyone as you make them.':'Signed in as '+myEmail+'. Leaders and mentors can change the plan. You can update your own entry on People.';render();autoLink()}
+
+  $('#status').textContent=!myId?'You can view everything. Sign in on the People page to add yourself.':canEdit?'Signed in as '+myEmail+'. Changes save for everyone as you make them.':'Signed in as '+myEmail+'. Leaders and mentors can change the plan. You can update your own entry on People.';render();autoLink()}
 function boot(){render();
   if(!FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey){$('#status').textContent='Firebase is not set up yet.';$('#view').innerHTML='<p class="empty">This site is waiting for its Firebase settings.</p>';return}
   const app=initializeApp(FIREBASE_CONFIG);db=getFirestore(app);auth=getAuth(app);
-  $('#authBtn').onclick=async()=>{try{if(myId)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled/.test(String(e&&e.code)))toast('Sign in failed: '+(e&&e.message||e))}};
+  authGo=async()=>{try{if(myId)await signOut(auth);else await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled/.test(String(e&&e.code)))toast('Sign in failed: '+(e&&e.message||e))}};
   onAuthStateChanged(auth,setUser);
   const timer=setTimeout(()=>{if(!loaded)$('#status').textContent='The plan is taking a while to load…'},10000);
   const map={tasks:'tasks',days:'days',people:'people',goals:'goals',subteams:'subteams',settings:'settings'};const got=new Set();
