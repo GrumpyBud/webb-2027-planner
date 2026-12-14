@@ -11,7 +11,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f5f6f8,#0e1116);--panel:light-dark(#fff,#161a21);--ink:light-dark(#111827,#e8eaee);--mute:light-dark(#6b7280,#9aa3b2);
 --line:light-dark(#e6e8ec,#262c36);--soft:light-dark(#f8f9fb,#12161c);--acc:#2b5ce6;--accs:light-dark(#eaf0ff,#1a2540);--red:#d93b2b;--reds:light-dark(#fdecea,#3a1a17);
---c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--c9:light-dark(#64748b,#94a3b8);
 --shade:light-dark(#f1f2f5,#121720);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -169,11 +169,21 @@ label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--mute)}
 label.ck{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:500}
 label.ck input{width:18px;height:18px;accent-color:var(--acc)}
 input[type=range]{accent-color:var(--acc)}
+.sws{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw2{position:relative;display:block;width:32px;height:32px;cursor:pointer}
+.sw2 input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.sw2 span{display:block;width:32px;height:32px;border-radius:50%;background:var(--x);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw2 input:checked+span{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.sw2 input:focus-visible+span{outline:2px solid var(--acc);outline-offset:4px}
+.sw2.cu span{background:conic-gradient(#ec4647,#f2a600,#00b894,#257de0,#6a4ce2,#ee7fac,#ec4647)}
+.sw2.cu.on span{background:var(--x);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.prev{height:26px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:12.5px;font-weight:600;color:#fff;max-width:260px}
+.prev.dk{color:#1a1a1a}
 .dact{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;padding-top:6px}
 .dact .l{margin-right:auto;color:var(--red)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111827;color:#f3f4f6;padding:10px 14px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:50;font-size:14px;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 #toast button{background:none;border:1px solid #4b5563;color:#fff;border-radius:6px;padding:4px 10px}
-body.ro #addTask,body.ro #addTask2,body.ro #addP,body.ro [data-sub],body.ro #dEdit,body.ro .rs,body.ro [data-addg]{display:none}
+body.ro #addSub,body.ro #addTask,body.ro #addTask2,body.ro #addP,body.ro [data-sub],body.ro #dEdit,body.ro .rs,body.ro [data-addg]{display:none}
 body.ro .bar-t{cursor:pointer}
 footer{padding:8px 20px 40px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -210,9 +220,16 @@ import {getFirestore,collection,doc,getDoc,onSnapshot,setDoc,deleteDoc,writeBatc
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js';
 import {FIREBASE_CONFIG} from './config.js';
 {
-const ORDER=['Milestone','Strategy','CAD/Design','Mechanical','Electrical','Software','Drive Team','Business & Outreach'];
-const COLORS={'Milestone':'var(--ink)','Strategy':'var(--c1)','CAD/Design':'var(--c2)','Mechanical':'var(--c3)','Electrical':'var(--c4)','Software':'var(--c5)','Drive Team':'var(--c6)','Business & Outreach':'var(--c7)'};
-const DARKTXT=new Set(['CAD/Design','Mechanical','Electrical','Software']);
+const DEFSUBS=[['Strategy','c1'],['CAD/Design','c2'],['Mechanical','c3'],['Electrical','c4'],['Software','c5'],['Drive Team','c6'],['Business & Outreach','c7']];
+const SLOTS=['c1','c2','c3','c4','c5','c6','c7','c8','c9'];const LIGHTSLOTS=new Set(['c2','c3','c4','c5']);
+let subMemo=null,subSrc=null;
+function subList(){if(subSrc===S.subteams&&subMemo)return subMemo;const m=new Map(DEFSUBS.map(([n,c],i)=>[n,{name:n,color:c,order:i}]));
+  for(const v of Object.values(S.subteams)){if(!v.name)continue;const o=m.get(v.name)||{name:v.name,color:'c8',order:100};m.set(v.name,Object.assign({},o,v))}
+  subSrc=S.subteams;return subMemo=[...m.values()].filter(x=>!x.removed).sort((a,b)=>(a.order??100)-(b.order??100)||a.name.localeCompare(b.name))}
+const ORD=()=>['Milestone',...subList().map(x=>x.name)];
+const cssCol=c=>/^c\d$/.test(c||'')?`var(--${c})`:/^#[0-9a-f]{6}$/i.test(c||'')?c:'var(--mute)';
+function lightCol(c){if(LIGHTSLOTS.has(c))return true;const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c||'');if(!m)return false;const [r,g,b]=m.slice(1).map(h=>parseInt(h,16)/255);return 0.2126*r+0.7152*g+0.0722*b>0.5}
+
 const STATUSES=['Not started','In progress','At risk','Blocked','Done'];
 const DEF={chartStart:'2027-01-04',chartEnd:'2027-03-21',kickoff:'2027-01-09',comp:'2027-03-17',compName:'Smoky Mountains Regional',breakStart:'2027-03-07',breakEnd:'2027-03-14',weeklyGoal:4};
 const S={tasks:{},days:{},people:{},goals:{},subteams:{},settings:{}};
@@ -236,10 +253,12 @@ const hoursOf=day=>{if(!day)return 0;const a=mins(day.start),b=mins(day.end);ret
 const isLab=ds=>hoursOf(S.days[ds])>0;
 const inBreak=ds=>{const c=set();return ds>=c.breakStart&&ds<=c.breakEnd};
 function lab(a,b){let d=0,h=0;if(!a||!b||b<a)return{d,h};for(let x=a;x<=b;x=add(x,1)){const hh=hoursOf(S.days[x]);if(hh){d++;h+=hh}}return{d,h:Math.round(h*10)/10}}
-const color=s=>COLORS[s]||'var(--mute)';
+const subOf=s=>subList().find(x=>x.name===s);
+const color=s=>s==='Milestone'?'var(--ink)':cssCol((subOf(s)||{}).color);
+const darkTxt=s=>lightCol((subOf(s)||{}).color);
 const students=()=>Object.values(S.people).filter(p=>/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
 const mentors=()=>Object.values(S.people).filter(p=>!/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
-const taskList=()=>Object.values(S.tasks).sort((a,b)=>(ORDER.indexOf(a.subteam)+99)%99-(ORDER.indexOf(b.subteam)+99)%99||String(a.start).localeCompare(String(b.start))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+const taskList=()=>Object.values(S.tasks).sort((a,b)=>(ORD().indexOf(a.subteam)+99)%99-(ORD().indexOf(b.subteam)+99)%99||String(a.start).localeCompare(String(b.start))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
 const deps=t=>String(t.deps||'').split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean);
 function flags(t){const f=[];if(t.status!=='Done'&&t.end&&t.end<TODAY)f.push('Overdue');for(const d of deps(t)){const o=S.tasks[d];if(o&&o.end&&t.end&&o.end>t.end)f.push('Ends before '+d+' is done')}return f}
 function parseOut(str){const out=new Set();for(const part of String(str||'').split(/[,;]/)){const m=part.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\s*-\s*(\d{1,2})\/(\d{1,2}))?$/);if(!m)continue;const y=2027;const a=iso(new Date(y,m[1]-1,+m[2]));const b=m[3]?iso(new Date(y,m[3]-1,+m[4])):a;for(let x=a;x<=b;x=add(x,1))out.add(x)}return out}
@@ -287,12 +306,12 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
     let el='';if(t.start&&x2>=0&&x<n){const left=x*dw,w=Math.max(1,x2-x+1)*dw;
       if(t.subteam==='Milestone'){el=x2>x?`<div class="dia span" data-id="${esc(t.id)}" style="left:${left+3}px;width:${w-6}px;background:${esc(color(t.subteam))}" title="${esc(t.name)}"></div>`:`<div class="dia" data-id="${esc(t.id)}" style="left:${left+dw/2-8}px" title="${esc(t.name+' · '+fmt(t.start))}"></div><span class="mlab" style="left:${left+dw/2+14}px">${esc(t.name.split(/[:(,]/)[0].trim())}</span>`}
       else{const cls=t.status==='Done'?' done':t.status==='At risk'?' risk':t.status==='Blocked'?' blk':'';
-        el=`<div class="bar-t${cls}${DARKTXT.has(t.subteam)?' dk':''}" data-id="${esc(t.id)}" style="left:${left+1}px;width:${w-2}px;background:${esc(color(t.subteam))}" title="${esc(t.id+' · '+t.name+' · '+short(t.start)+'–'+short(t.end)+' · '+(t.status||'')+' '+(t.pct||0)+'%')}"><div class="fill" style="width:${Math.min(100,+t.pct||0)}%"></div><span class="lbl">${w>56?esc(t.name):''}</span><span class="rs"></span></div>`}}
+        el=`<div class="bar-t${cls}${darkTxt(t.subteam)?' dk':''}" data-id="${esc(t.id)}" style="left:${left+1}px;width:${w-2}px;background:${esc(color(t.subteam))}" title="${esc(t.id+' · '+t.name+' · '+short(t.start)+'–'+short(t.end)+' · '+(t.status||'')+' '+(t.pct||0)+'%')}"><div class="fill" style="width:${Math.min(100,+t.pct||0)}%"></div><span class="lbl">${w>56?esc(t.name):''}</span><span class="rs"></span></div>`}}
     const f=flags(t);
     rows+=`<div class="grow"><div class="glab"><span class="id">${esc(t.id)}</span><button type="button" class="nm" data-edit="${esc(t.id)}" title="${esc(t.name)}">${esc(t.name)}</button>${f.length?`<span class="flag" title="${esc(f.join(' · '))}">!</span>`:''}${lw>200&&t.owner?`<span class="ow">${esc(t.owner.split(' ')[0])}</span>`:''}</div><div class="trk" style="width:${W}px">${el}</div></div>`}
   const td=diff(c.chartStart,TODAY);const today=td>=0&&td<n?`<div class="today" style="left:${lw+td*dw+dw/2}px" title="Today"></div>`:'';
   const sel=(id,v,opts,lab)=>`<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
-  return `<div class="bar"><h2>Timeline</h2>${sel('fSub',filt.sub,ORDER,'All subteams')}${sel('fOwn',filt.owner,owners,'All owners')}${sel('fSt',filt.status,STATUSES,'All statuses')}${me()?`<button class="btn" type="button" id="mine" aria-pressed="${filt.owner===me().name}">${filt.owner===me().name?'Show everyone':'Just my tasks'}</button>`:''}
+  return `<div class="bar"><h2>Timeline</h2>${sel('fSub',filt.sub,ORD(),'All subteams')}${sel('fOwn',filt.owner,owners,'All owners')}${sel('fSt',filt.status,STATUSES,'All statuses')}${me()?`<button class="btn" type="button" id="mine" aria-pressed="${filt.owner===me().name}">${filt.owner===me().name?'Show everyone':'Just my tasks'}</button>`:''}
     <div class="seg" role="group" aria-label="Zoom"><button type="button" data-z="14" aria-pressed="${zoom===14}">Season</button><button type="button" data-z="26" aria-pressed="${zoom===26}">Weeks</button><button type="button" data-z="44" aria-pressed="${zoom===44}">Days</button></div>
     <button class="btn p" type="button" id="addTask">Add task</button></div>
   <div class="panel gantt" id="gantt" style="--lw:${lw}px"><div class="ginner" style="width:${lw+W}px">
@@ -300,7 +319,7 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
     <div class="drow"><div class="glab"></div><div class="trk" style="width:${W}px">${dcells}</div></div></div>
     <div style="position:relative"><div class="shades" style="left:${lw}px;width:${W}px">${shades}</div>${rows||`<p class="empty">No tasks match these filters.</p>`}</div>${today}
   </div></div>
-  <div class="legend">${ORDER.filter(o=>o!=='Milestone').map(o=>`<span><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</span>`).join('')}<span><i class="sw" style="background:var(--ink);transform:rotate(45deg)"></i>Milestone</span><span><i class="sw" style="background:var(--shade);border:1px solid var(--line)"></i>No meeting</span><span><i class="sw" style="background:var(--red);border-radius:50%;width:7px;height:7px"></i>Event</span><span>Drag a bar to move it, drag its right end to change the end date, click to edit. A red ! means overdue or a dependency clash.</span></div>`}
+  <div class="legend">${ORD().filter(o=>o!=='Milestone').map(o=>`<span><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</span>`).join('')}<span><i class="sw" style="background:var(--ink);transform:rotate(45deg)"></i>Milestone</span><span><i class="sw" style="background:var(--shade);border:1px solid var(--line)"></i>No meeting</span><span><i class="sw" style="background:var(--red);border-radius:50%;width:7px;height:7px"></i>Event</span><span>Drag a bar to move it, drag its right end to change the end date, click to edit. A red ! means overdue or a dependency clash.</span></div>`}
 
 function bindTimeline(){
   $('#fSub').onchange=e=>{filt.sub=e.target.value;render()};$('#fOwn').onchange=e=>{filt.owner=e.target.value;render()};$('#fSt').onchange=e=>{filt.status=e.target.value;render()};
@@ -327,7 +346,7 @@ function vDay(){const ds=dayView||defaultDay();const day=S.days[ds]||{};const hr
   const ms=taskList().filter(t=>t.subteam==='Milestone'&&t.start<=ds&&(t.end||t.start)>=ds);
   const soon=taskList().filter(t=>t.subteam==='Milestone'&&t.start>ds).slice(0,1)[0];
   const robot=active.filter(t=>t.robot);const robotSubs=[...new Set(robot.map(t=>t.subteam))];
-  const subs=ORDER.filter(s=>s!=='Milestone'&&(active.some(t=>t.subteam===s)||Object.values(S.goals).some(g=>g.date===ds&&g.subteam===s)));
+  const subs=ORD().filter(s=>s!=='Milestone'&&(active.some(t=>t.subteam===s)||Object.values(S.goals).some(g=>g.date===ds&&g.subteam===s)));
   const st=students(),men=mentors();const outS=st.filter(p=>isOut(p,ds));
   const wd=WD[pd(ds).getDay()];const usual=st.filter(p=>!isOut(p,ds)&&new RegExp(wd,'i').test(p.days||''));
   const card=s=>{const ts=active.filter(t=>t.subteam===s);const g=S.goals[ds+'__'+s]||{};
@@ -348,7 +367,7 @@ function vDay(){const ds=dayView||defaultDay();const day=S.days[ds]||{};const hr
     <button class="btn q" type="button" id="dEdit" style="margin-left:auto">Edit meeting</button></div>
   ${robotSubs.length>1?`<div class="sec" style="border-bottom:1px solid var(--line);color:var(--red);font-weight:600">Robot time is shared today: ${esc(robotSubs.join(', '))} all have tasks that need the robot. Agree on a split at convene and post it in Discord.</div>`:''}
   <div class="day-grid"><div class="sec"><h3>Subteam goals and tasks</h3><div class="st">${subs.map(card).join('')||`<p class="note">Nothing is scheduled today.${canEdit?' Add a goal for a subteam below, or pick another day.':''}</p>`}</div>
-    ${canEdit&&subs.length<ORDER.length-1?`<p class="note">Add a goal for another subteam: ${ORDER.filter(s=>s!=='Milestone'&&!subs.includes(s)).map(s=>`<button type="button" class="btn q" data-addg="${esc(s)}">${esc(s)}</button>`).join(' ')}</p>`:''}</div>
+    ${canEdit&&subs.length<ORD().length-1?`<p class="note">Add a goal for another subteam: ${ORD().filter(s=>s!=='Milestone'&&!subs.includes(s)).map(s=>`<button type="button" class="btn q" data-addg="${esc(s)}">${esc(s)}</button>`).join(' ')}</p>`:''}</div>
   <div class="sec" style="border-left:1px solid var(--line)">
     <h3>Who's here</h3>
     <p class="note" style="margin-top:-4px">${outS.length?'Out today: '+esc(outS.map(p=>p.name).join(', ')):'No one has said they are out.'}${usual.length?' Usually in on '+wd+': '+esc(usual.map(p=>p.name).join(', '))+'.':''}</p>
@@ -384,7 +403,7 @@ function bindCalendar(){document.querySelectorAll('[data-day]').forEach(b=>b.onc
 /* ---------- tasks ---------- */
 function vTasks(){const q=filt.q.toLowerCase();const ts=taskList().filter(t=>(!filt.sub||t.subteam===filt.sub)&&(!filt.status||t.status===filt.status)&&(!q||(t.id+' '+t.name+' '+(t.owner||'')+' '+(t.notes||'')).toLowerCase().includes(q)));
   return `<div class="bar"><h2>Tasks</h2><input type="search" id="tq" placeholder="Search tasks" value="${esc(filt.q)}" aria-label="Search tasks">
-  <select id="fSub2" aria-label="Subteam"><option value="">All subteams</option>${ORDER.map(o=>`<option${o===filt.sub?' selected':''}>${esc(o)}</option>`).join('')}</select>
+  <select id="fSub2" aria-label="Subteam"><option value="">All subteams</option>${ORD().map(o=>`<option${o===filt.sub?' selected':''}>${esc(o)}</option>`).join('')}</select>
   <select id="fSt2" aria-label="Status"><option value="">All statuses</option>${STATUSES.map(o=>`<option${o===filt.status?' selected':''}>${esc(o)}</option>`).join('')}</select>
   <button class="btn p" type="button" id="addTask2">Add task</button></div>
   <div class="panel scroll"><table class="stack"><thead><tr><th>ID</th><th>Task</th><th>Subteam</th><th>Owner</th><th>Dates</th><th>Status</th><th>Done</th><th>Lab days</th><th>Lab hours</th><th>Depends on</th><th>Deadline</th></tr></thead><tbody>
@@ -411,18 +430,18 @@ function bindPeople(){if($('#addEd')){$('#addEd').onsubmit=async e=>{e.preventDe
 document.querySelectorAll('[data-person]').forEach(r=>r.onclick=()=>personDlg(r.dataset.person));$('#addP').onclick=()=>personDlg(null)}
 
 /* ---------- subteams ---------- */
-function vSubteams(){return `<div class="bar"><h2>Subteams</h2></div><div class="cards">${ORDER.map(s=>{const ts=Object.values(S.tasks).filter(t=>t.subteam===s);const done=ts.filter(t=>t.status==='Done').length;const od=ts.filter(t=>flags(t).includes('Overdue')).length;const pc=ts.length?Math.round(ts.reduce((a,t)=>a+(+t.pct||0),0)/ts.length):0;
+function vSubteams(){return `<div class="bar"><h2>Subteams</h2><button class="btn p" type="button" id="addSub">Add subteam</button></div><div class="cards">${ORD().filter(x=>x!=='Milestone').map(s=>{const ts=Object.values(S.tasks).filter(t=>t.subteam===s);const done=ts.filter(t=>t.status==='Done').length;const od=ts.filter(t=>flags(t).includes('Overdue')).length;const pc=ts.length?Math.round(ts.reduce((a,t)=>a+(+t.pct||0),0)/ts.length):0;
     const lb=ts.reduce((a,t)=>a+lab(t.start,t.end||t.start).h,0);const nxt=ts.filter(t=>t.status!=='Done'&&(t.end||t.start)>=TODAY).sort((a,b)=>(a.end||'').localeCompare(b.end||''))[0];const st=S.subteams[s]||{};
     return `<div class="panel card" style="--c:${esc(color(s))}"><h3>${esc(s)}</h3><div class="note">Lead: ${esc(st.lead||'not set')}</div>
     <div class="kv"><div><b>${ts.length}</b><span>tasks</span></div><div><b>${pc}%</b><span>avg done</span></div><div><b style="${od?'color:var(--red)':''}">${od}</b><span>overdue</span></div></div>
     <div class="pbar"><i style="width:${pc}%;background:${esc(color(s))}"></i></div>
     <p class="note">${done} done · ${Math.round(lb)} scheduled lab hours${nxt?`<br>Next due: ${esc(nxt.id)} ${esc(nxt.name)} (${esc(short(nxt.end))})`:''}</p>
-    <button class="btn" type="button" data-sub="${esc(s)}">Edit lead</button></div>`}).join('')}</div>`}
-function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDlg(b.dataset.sub))}
+    <button class="btn" type="button" data-sub="${esc(s)}">Edit</button></div>`}).join('')}</div>`}
+function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>subDlg(b.dataset.sub));$('#addSub').onclick=()=>subDlg(null)}
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg'),df=$('#dform');
-function openDlg(html,onSave,onDel){df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
+function openDlg(html,onSave,onDel){df.oninput=df.onchange=null;df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
   $('#dCancel').onclick=()=>dlg.close();if(onDel){const b=$('#dDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Click again to delete';b.style.color='var(--red)'}}}
   df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);dlg.close();await onSave(fd)};
   if(!canEdit){df.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);df.querySelector('[type=submit]').remove();const d=$('#dDel');d&&d.remove();$('#dCancel').textContent='Close'}
@@ -432,7 +451,7 @@ function taskDlg(id){const t=id?S.tasks[id]:{subteam:filt.sub||'Mechanical',stat
   const l=id?lab(t.start,t.end||t.start):null;
   openDlg(`<h3>${id?esc(id)+' · edit task':'New task'}</h3>
   <div class="fg">${id?'':`<label>ID<input type="text" name="id" required placeholder="e.g. ME-7" pattern="[A-Za-z0-9-]+"></label>`}
-  <label>Subteam<select name="subteam">${opt(ORDER,t.subteam)}</select></label></div>
+  <label>Subteam<select name="subteam">${opt(ORD(),t.subteam)}</select></label></div>
   <label>Task<input type="text" name="name" required value="${esc(t.name||'')}"></label>
   <div class="fg"><label>Owner<select name="owner">${opt(owners,t.owner||'')}</select></label><label>Status<select name="status">${opt(STATUSES,t.status)}</select></label>
   <label>Start<input type="date" name="start" required value="${esc(t.start||'')}"></label><label>End<input type="date" name="end" value="${esc(t.end||t.start||'')}"></label>
@@ -456,7 +475,7 @@ function dayDlg(ds){const d=S.days[ds]||{};openDlg(`<h3>${esc(fmt(ds))}</h3>
   $('#goDay').onclick=()=>{dlg.close();dayView=ds;location.hash='day';render()}}
 function personDlg(pid,self){const p=pid?S.people[pid]:{role:'Student'};openDlg(`<h3>${pid?esc(p.name):'New person'}</h3>
   <div class="fg"><label>Full name<input type="text" name="name" required value="${esc(p.name||'')}"></label><label>Role<select name="role">${opt(['Student','Student leader','Mentor'],p.role)}</select></label>
-  <label>Subteam<select name="subteam">${opt(['',...ORDER.filter(o=>o!=='Milestone')],p.subteam||'')}</select></label><label>Usually in<input type="text" name="days" value="${esc(p.days||'')}" placeholder="Mon, Thu, Sat"></label></div>
+  <label>Subteam<select name="subteam">${opt(['',...ORD().filter(o=>o!=='Milestone')],p.subteam||'')}</select></label><label>Usually in<input type="text" name="days" value="${esc(p.days||'')}" placeholder="Mon, Thu, Sat"></label></div>
   <label>Out dates<input type="text" name="out" value="${esc(p.out||'')}" placeholder="1/23, 2/6, 3/7-3/14"></label>
   <label>Availability notes<textarea name="avail">${esc(p.avail||'')}</textarea></label>
   <label>Focus from leadership meetings<input type="text" name="focus" value="${esc(p.focus||'')}"></label>`,
@@ -464,8 +483,24 @@ function personDlg(pid,self){const p=pid?S.people[pid]:{role:'Student'};openDlg(
     const keep=pid&&p.uid?{uid:p.uid}:self&&myId?{uid:myId}:{};
     return putUndo('people/'+id,{...keep,name:f.name.trim(),role:f.role,subteam:f.subteam,days:f.days.trim(),out:f.out.trim(),avail:f.avail.trim(),focus:f.focus.trim()},f.name+' saved')},
   pid?()=>putUndo('people/'+pid,null,p.name+' removed'):null)}
-function subDlg(s){const st=S.subteams[s]||{};openDlg(`<h3>${esc(s)}</h3><label>Lead<input type="text" name="lead" value="${esc(st.lead||'')}"></label>`,
-  f=>putUndo('subteams/'+s.replace(/\//g,'-'),{name:s,lead:f.lead.trim()},s+' saved'))}
+function subDlg(s){const st=s?subOf(s)||{name:s,color:'c9'}:{color:SLOTS.find(c=>!subList().some(x=>x.color===c))||'c8'};const isNew=!s;const used=s?Object.values(S.tasks).filter(t=>t.subteam===s).length:0;
+  const custom=!/^c\d$/.test(st.color||'');const hex=custom&&/^#/.test(st.color||'')?st.color:'#3b82f6';
+  openDlg(`<h3>${isNew?'New subteam':esc(s)}</h3>
+  ${isNew?'<label>Name<input type="text" name="name" required maxlength="40" placeholder="e.g. Scouting"></label>':''}
+  <label>Lead<input type="text" name="lead" value="${esc(st.lead||'')}" placeholder="Who runs it"></label>
+  <div style="display:grid;gap:8px"><span style="font-size:12.5px;font-weight:600;color:var(--mute)">Color</span>
+  <div class="sws">${SLOTS.map(c=>`<label class="sw2" title="${c}"><input type="radio" name="color" value="${c}" ${st.color===c?'checked':''} aria-label="Color ${c.slice(1)}"><span style="--x:var(--${c})"></span></label>`).join('')}
+  <input type="radio" name="color" value="custom" ${custom?'checked':''} hidden>
+  <label class="sw2 cu${custom?' on':''}" title="Pick any color" style="--x:${esc(hex)}"><input type="color" name="hex" value="${esc(hex)}" aria-label="Pick any color"><span></span></label><span class="note">Any color</span></div>
+  <div class="prev" id="sPrev">${esc(s||'Preview')}</div></div>
+  ${!isNew&&used?`<p class="note" style="margin:0">${used} task${used>1?'s':''} use this subteam, so it can't be deleted.</p>`:''}`,
+  async f=>{const name=isNew?String(f.name||'').trim():s;if(!name)return false;if(isNew&&(name==='Milestone'||subList().some(x=>x.name.toLowerCase()===name.toLowerCase()))){toast(name+' already exists.');return false}
+    const color=f.color==='custom'?f.hex:(f.color||st.color);const order=isNew?Math.max(0,...subList().map(x=>x.order??0))+1:(st.order??100);
+    const prev=S.subteams[name]?strip(S.subteams[name]):{};
+    return putUndo('subteams/'+name.replace(/\//g,'-'),Object.assign(prev,{name,lead:f.lead.trim(),color,order}),name+(isNew?' added':' saved'))},
+  !isNew&&!used?()=>{const def=DEFSUBS.some(d=>d[0]===s);return putUndo('subteams/'+s.replace(/\//g,'-'),def?{name:s,removed:true}:null,s+' deleted')}:null);
+  const upd=()=>{if(!$('#sPrev'))return;const fd=new FormData(df);const c=fd.get('color')==='custom'?fd.get('hex'):fd.get('color');const p=$('#sPrev');p.style.background=cssCol(c);p.classList.toggle('dk',lightCol(c));const cu=df.querySelector('.sw2.cu');cu.style.setProperty('--x',fd.get('hex'));cu.classList.toggle('on',fd.get('color')==='custom');const n=df.querySelector('[name=name]');if(n)p.textContent=n.value||'Preview'};
+  df.querySelector('[name=hex]').addEventListener('input',()=>{df.querySelector('[value=custom]').checked=true;upd()});df.oninput=upd;df.onchange=upd;upd()}
 
 /* ---------- router ---------- */
 const VIEWS={timeline:[vTimeline,bindTimeline],day:[vDay,bindDay],calendar:[vCalendar,bindCalendar],tasks:[vTasks,bindTasks],people:[vPeople,bindPeople],subteams:[vSubteams,bindSubteams]};
