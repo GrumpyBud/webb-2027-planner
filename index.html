@@ -315,7 +315,7 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
   let months='',dcells='',shades='';let lastM=-1;
   days.forEach((ds,i)=>{const d=pd(ds);if(d.getMonth()!==lastM){lastM=d.getMonth();months+=`<div style="left:${i*dw}px">${MO[lastM]} ${d.getFullYear()}</div>`}
     const day=S.days[ds]||{};const lb=isLab(ds),ev=day.events;
-    dcells+=`<div class="dcell${lb?'':' off'}${ev?' ev':''}${d.getDay()===1?' wk':''}" style="left:${i*dw}px;width:${dw}px" title="${esc(fmt(ds)+(lb?' · '+t12(day.start)+'–'+t12(day.end):' · no meeting')+(ev?' · '+ev:''))}">${dw>=22?WD[d.getDay()][0]:''}<b>${d.getDate()}</b></div>`;
+    dcells+=`<div class="dcell${lb?'':' off'}${ev?' ev':''}" style="left:${i*dw}px;width:${dw}px" title="${esc(fmt(ds)+(lb?' · '+t12(day.start)+'–'+t12(day.end):' · no meeting')+(ev?' · '+ev:''))}">${dw>=22?WD[d.getDay()][0]:''}<b>${d.getDate()}</b></div>`;
     if(inBreak(ds))shades+=`<i class="brk" style="left:${i*dw}px;width:${dw}px"></i>`;else if(!lb)shades+=`<i style="left:${i*dw}px;width:${dw}px"></i>`;
     if(d.getDay()===1)shades+=`<i class="wl" style="left:${i*dw}px;width:0"></i>`});
   const W=n*dw;let rows='';let grp=null;
