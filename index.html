@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Webb Robotics 2027 build season</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -200,7 +200,9 @@ td:first-child,td.nw{white-space:nowrap}
 dialog{border:1px solid var(--line);border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--panel);color:var(--ink);box-shadow:0 24px 60px rgba(16,24,40,.25)}
 dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
 dialog form{padding:22px;display:grid;gap:14px}
-dialog h3{margin:0;font-size:18px;outline:none}
+
+.depw{display:grid;gap:6px}.dlab{font-size:12.5px;font-weight:600;color:var(--mute)}.dchips{display:flex;flex-wrap:wrap;gap:6px}.dchip{display:inline-flex;align-items:center;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 10px;font-size:13px}.dchip button{border:0;background:none;color:var(--mute);font-size:16px;line-height:1;padding:0 6px;cursor:pointer}
+dialog h3{margin:0;font-size:18px}dialog h3:focus,dialog h3:focus-visible{outline:none}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:520px){.fg{grid-template-columns:minmax(0,1fr)}}
 label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--mute)}
@@ -262,6 +264,7 @@ dialog.closing::backdrop{animation:fadeOut .18s var(--ease) forwards}
   dialog.drag{transition:none!important;animation:none!important}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
+html,body{touch-action:pan-x pan-y}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -333,8 +336,9 @@ const noAcc=p=>isAdmin&&LEADROLE(p.role)&&!hasAccess(p)?' <span class="note" sty
 const students=()=>Object.values(S.people).filter(p=>p.role!=='Mentor').sort((a,b)=>a.name.localeCompare(b.name));
 const mentors=()=>Object.values(S.people).filter(p=>p.role==='Mentor').sort((a,b)=>a.name.localeCompare(b.name));
 const taskList=()=>Object.values(S.tasks).sort((a,b)=>(ORD().indexOf(a.subteam)+99)%99-(ORD().indexOf(b.subteam)+99)%99||String(a.start).localeCompare(String(b.start))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+const depName=d=>(S.tasks[d]||{}).name||d;
 const deps=t=>String(t.deps||'').split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean);
-function flags(t){const f=[];if(t.status!=='Done'&&t.end&&t.end<TODAY)f.push('Overdue');for(const d of deps(t)){const o=S.tasks[d];if(o&&o.end&&t.end&&o.end>t.end)f.push('Ends before '+d+' is done')}return f}
+function flags(t){const f=[];if(t.status!=='Done'&&t.end&&t.end<TODAY)f.push('Overdue');for(const d of deps(t)){const o=S.tasks[d];if(o&&o.end&&t.end&&o.end>t.end)f.push('Ends before "'+o.name+'" is done')}return f}
 function parseOut(str){const out=new Set();for(const part of String(str||'').split(/[,;]/)){const m=part.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\s*-\s*(\d{1,2})\/(\d{1,2}))?$/);if(!m)continue;const y=2027;const a=iso(new Date(y,m[1]-1,+m[2]));const b=m[3]?iso(new Date(y,m[3]-1,+m[4])):a;for(let x=a;x<=b;x=add(x,1))out.add(x)}return out}
 const isOut=(p,ds)=>parseOut(p.out).has(ds);
 const me=()=>myId?Object.values(S.people).find(p=>p.uid===myId):null;
@@ -393,9 +397,9 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
     let el='';if(t.start&&x2>=0&&x<n){const left=x*dw,w=Math.max(1,x2-x+1)*dw;
       if(t.subteam==='Milestone'){el=x2>x?`<div class="dia span" data-id="${esc(t.id)}" style="left:calc(var(--dw)*${x} + 3px);width:calc(var(--dw)*${x2-x+1} - 6px);background:${esc(color(t.subteam))}" title="${esc(t.name)}"></div>`:`<div class="dia" data-id="${esc(t.id)}" style="left:calc(var(--dw)*${x+.5} - 8px)" title="${esc(t.name+' · '+fmt(t.start))}"></div><span class="mlab" style="left:calc(var(--dw)*${x+.5} + 14px)">${esc(t.name.split(/[:(,]/)[0].trim())}</span>`}
       else{const cls=t.status==='Done'?' done':t.status==='At risk'?' risk':t.status==='Blocked'?' blk':'';
-        el=`<div class="bar-t${cls}${darkTxt(t.subteam)?' dk':''}" data-id="${esc(t.id)}" style="left:calc(var(--dw)*${x} + 1px);width:calc(var(--dw)*${Math.max(1,x2-x+1)} - 2px);background:${esc(color(t.subteam))}" title="${esc(t.id+' · '+t.name+' · '+short(t.start)+'–'+short(t.end)+' · '+(t.status||'')+' '+(t.pct||0)+'%')}"><div class="fill" style="width:${Math.min(100,+t.pct||0)}%"></div><span class="lbl">${w>56?esc(t.name):''}</span><span class="rs"></span></div>`}}
+        el=`<div class="bar-t${cls}${darkTxt(t.subteam)?' dk':''}" data-id="${esc(t.id)}" style="left:calc(var(--dw)*${x} + 1px);width:calc(var(--dw)*${Math.max(1,x2-x+1)} - 2px);background:${esc(color(t.subteam))}" title="${esc(t.name+' · '+short(t.start)+'–'+short(t.end)+' · '+(t.status||'')+' '+(t.pct||0)+'%')}"><div class="fill" style="width:${Math.min(100,+t.pct||0)}%"></div><span class="lbl">${w>56?esc(t.name):''}</span><span class="rs"></span></div>`}}
     const f=flags(t);
-    rows+=`<div class="grow"><div class="glab"><span class="id">${esc(t.id)}</span><button type="button" class="nm" data-edit="${esc(t.id)}" title="${esc(t.name)}">${esc(t.name)}</button>${f.length?`<span class="flag" title="${esc(f.join(' · '))}">!</span>`:''}${lw>200&&t.owner?`<span class="ow">${esc(t.owner.split(' ')[0])}</span>`:''}</div><div class="trk" style="width:${Wc}">${el}</div></div>`}
+    rows+=`<div class="grow"><div class="glab"><button type="button" class="nm" data-edit="${esc(t.id)}" title="${esc(t.name)}">${esc(t.name)}</button>${f.length?`<span class="flag" title="${esc(f.join(' · '))}">!</span>`:''}${lw>200&&t.owner?`<span class="ow">${esc(t.owner.split(' ')[0])}</span>`:''}</div><div class="trk" style="width:${Wc}">${el}</div></div>`}
   const td=diff(c.chartStart,TODAY);const today=td>=0&&td<n?`<div class="today" style="left:calc(${lw}px + var(--dw)*${td+.5})" title="Today"></div>`:'';
   const sel=(id,v,opts,lab)=>`<select id="${id}" aria-label="${lab}"><option value="">${lab}</option>${opts.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
   return `<div class="bar gbar"><h2>Timeline</h2>${sel('fSub',filt.sub,ORD(),'All subteams')}${sel('fOwn',filt.owner,owners,'All owners')}${sel('fSt',filt.status,STATUSES,'All statuses')}
@@ -406,7 +410,7 @@ function vTimeline(){const c=set();const n=diff(c.chartStart,c.chartEnd)+1;const
     <div class="drow"><div class="glab"></div><div class="trk" style="width:${Wc}">${dcells}</div></div></div>
     <div style="position:relative"><div class="shades" style="left:${lw}px;width:${Wc}">${shades}</div>${rows||`<p class="empty">No tasks match these filters.</p>`}</div>${today}
   </div></div>
-  <div class="legend">${ORD().filter(o=>o!=='Milestone').map(o=>canEdit?`<button type="button" class="lg" data-sub="${esc(o)}" title="Edit ${esc(o)}"><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</button>`:`<span><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</span>`).join('')}${canEdit?'<button type="button" class="lg add" id="addSub">+ Subteam</button>':''}<span><i class="sw" style="background:var(--ink);transform:rotate(45deg)"></i>Milestone</span><span><i class="sw" style="background:var(--shade);border:1px solid var(--line)"></i>No meeting</span><span><i class="sw" style="background:var(--red);border-radius:50%;width:7px;height:7px"></i>Event</span><span>Drag a bar to move it, drag its right end to change the end date, click to edit. A red ! means overdue or a dependency clash.${canEdit?' Click a date to set meeting times, or a subteam to change its color.':''}</span></div>`}
+  <div class="legend">${ORD().filter(o=>o!=='Milestone').map(o=>canEdit?`<button type="button" class="lg" data-sub="${esc(o)}" title="Edit ${esc(o)}"><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</button>`:`<span><i class="sw" style="background:${esc(color(o))}"></i>${esc(o)}</span>`).join('')}${canEdit?'<button type="button" class="lg add" id="addSub">+ Subteam</button>':''}<span><i class="sw" style="background:var(--ink);transform:rotate(45deg)"></i>Milestone</span><span><i class="sw" style="background:var(--shade);border:1px solid var(--line)"></i>No meeting</span><span><i class="sw" style="background:var(--red);border-radius:50%;width:7px;height:7px"></i>Event</span><span>Drag a bar to move it, drag its right end to change the end date, click to edit. A red ! means overdue, or ending before a task it waits for.${canEdit?' Click a date to set meeting times, or a subteam to change its color.':''}</span></div>`}
 
 function bindTimeline(){
   $('#fSub').onchange=e=>{filt.sub=e.target.value;render()};$('#fOwn').onchange=e=>{filt.owner=e.target.value;render()};$('#fSt').onchange=e=>{filt.status=e.target.value;render()};
@@ -429,7 +433,7 @@ function bindTimeline(){
     const up=async ev=>{bar.removeEventListener('pointermove',mv);bar.removeEventListener('pointerup',up);bar.removeEventListener('pointercancel',up);bar.style.cursor='';
       if(!moved){taskDlg(t.id);return}const nd=Math.round((ev.clientX-x0)/zoom);if(!nd){render();return}
       const n=strip(t);if(myId){n.by=myId;n.at=Date.now()}if(resize){n.end=add(t.end,nd);if(n.end<n.start)n.end=n.start}else{n.start=add(t.start,nd);n.end=add(t.end,nd)}
-      await putUndo('tasks/'+t.id,n,`${t.id} moved to ${short(n.start)}–${short(n.end)}`);render()};
+      await putUndo('tasks/'+t.id,n,`${t.name} moved to ${short(n.start)}–${short(n.end)}`);render()};
     bar.addEventListener('pointermove',mv);bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up)})})}
 
 /* ---------- tasks ---------- */
@@ -438,15 +442,15 @@ function vTasks(){const q=filt.q.toLowerCase();const ts=taskList().filter(t=>(!f
     return head+`<button type="button" class="tcard" data-task="${esc(t.id)}" style="--c:${esc(color(t.subteam))}">
       <span class="tc1"><b class="tnm">${esc(t.name)}</b><span class="stat s-${esc(t.status||'Not started')}">${esc(t.status||'Not started')}</span></span>
       ${f.length?`<span class="tfl">${esc(f.join(' · '))}</span>`:''}
-      <span class="tc2"><span class="tid">${esc(t.id)}</span><span>${esc(short(t.start))}${t.end&&t.end!==t.start?'–'+esc(short(t.end)):''}</span>${t.owner?`<span>${esc(t.owner)}</span>`:''}${t.robot?'<span class="chip acc">robot</span>':''}${t.fixed?'<span class="chip">fixed</span>':''}<span class="tpc">${esc(t.pct||0)}%</span></span>
+      <span class="tc2"><span>${esc(short(t.start))}${t.end&&t.end!==t.start?'–'+esc(short(t.end)):''}</span>${t.owner?`<span>${esc(t.owner)}</span>`:''}${t.robot?'<span class="chip acc">robot</span>':''}${t.fixed?'<span class="chip">fixed</span>':''}<span class="tpc">${esc(t.pct||0)}%</span></span>
       <span class="pbar"><i style="width:${Math.min(100,+t.pct||0)}%;background:var(--c)"></i></span></button>`}).join('');
   return `<div class="bar tbar"><h2>Tasks</h2><input type="search" id="tq" placeholder="Search tasks" value="${esc(filt.q)}" aria-label="Search tasks">
   <select id="fSub2" aria-label="Subteam"><option value="">All subteams</option>${ORD().map(o=>`<option${o===filt.sub?' selected':''}>${esc(o)}</option>`).join('')}</select>
   <select id="fSt2" aria-label="Status"><option value="">All statuses</option>${STATUSES.map(o=>`<option${o===filt.status?' selected':''}>${esc(o)}</option>`).join('')}</select>
   <button class="btn p" type="button" id="addTask2">Add task</button></div>
   <div class="tcards">${cards||'<p class="empty">No tasks match.</p>'}</div>
-  <div class="panel scroll tdesk"><table class="stack"><thead><tr><th>ID</th><th>Task</th><th>Subteam</th><th>Owner</th><th>Dates</th><th>Status</th><th>Done</th><th>Lab days</th><th>Lab hours</th><th>Depends on</th><th>Deadline</th></tr></thead><tbody>
-  ${ts.map(t=>{const l=lab(t.start,t.end||t.start);const f=flags(t);return `<tr class="click" data-task="${esc(t.id)}"><td>${esc(t.id)}</td><td><b>${esc(t.name)}</b>${t.robot?' <span class="chip acc">robot</span>':''}${f.length?`<div style="color:var(--red);font-size:12px;font-weight:600">${esc(f.join(' · '))}</div>`:''}${t.notes?`<div class="note">${esc(t.notes)}</div>`:''}</td><td class="nw"><span class="sw" style="background:${esc(color(t.subteam))}"></span> ${esc(t.subteam)}</td><td class="nw">${esc(t.owner||'')}</td><td style="white-space:nowrap">${esc(short(t.start))}${t.end&&t.end!==t.start?'–'+esc(short(t.end)):''}</td><td><span class="stat s-${esc(t.status||'Not started')}">${esc(t.status||'Not started')}</span></td><td>${esc(t.pct||0)}%<div class="pbar"><i style="width:${Math.min(100,+t.pct||0)}%"></i></div></td><td>${l.d}</td><td>${l.h}</td><td>${esc(t.deps||'')}</td><td>${t.fixed?'Fixed':'Flexible'}</td></tr>`}).join('')}
+  <div class="panel scroll tdesk"><table class="stack"><thead><tr><th>Task</th><th>Subteam</th><th>Owner</th><th>Dates</th><th>Status</th><th>Done</th><th>Lab days</th><th>Lab hours</th><th>Waits for</th><th>Deadline</th></tr></thead><tbody>
+  ${ts.map(t=>{const l=lab(t.start,t.end||t.start);const f=flags(t);return `<tr class="click" data-task="${esc(t.id)}"><td><b>${esc(t.name)}</b>${t.robot?' <span class="chip acc">robot</span>':''}${f.length?`<div style="color:var(--red);font-size:12px;font-weight:600">${esc(f.join(' · '))}</div>`:''}${t.notes?`<div class="note">${esc(t.notes)}</div>`:''}</td><td class="nw"><span class="sw" style="background:${esc(color(t.subteam))}"></span> ${esc(t.subteam)}</td><td class="nw">${esc(t.owner||'')}</td><td style="white-space:nowrap">${esc(short(t.start))}${t.end&&t.end!==t.start?'–'+esc(short(t.end)):''}</td><td><span class="stat s-${esc(t.status||'Not started')}">${esc(t.status||'Not started')}</span></td><td>${esc(t.pct||0)}%<div class="pbar"><i style="width:${Math.min(100,+t.pct||0)}%"></i></div></td><td>${l.d}</td><td>${l.h}</td><td>${esc(deps(t).map(depName).join(', '))}</td><td>${t.fixed?'Fixed':'Flexible'}</td></tr>`}).join('')}
   </tbody></table>${ts.length?'':'<p class="empty">No tasks match.</p>'}</div>`}
 function bindTasks(){const tq=$('#tq');tq.oninput=()=>{filt.q=tq.value;clearTimeout(bindTasks.h);bindTasks.h=setTimeout(()=>{render();const n=$('#tq');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
   $('#fSub2').onchange=e=>{filt.sub=e.target.value;render()};$('#fSt2').onchange=e=>{filt.status=e.target.value;render()};$('#addTask2').onclick=()=>taskDlg(null);
@@ -484,6 +488,8 @@ document.querySelectorAll('[data-person]').forEach(r=>r.onclick=()=>personDlg(r.
 function pill(seg,anim){const on=seg.querySelector('[aria-pressed=true]');if(!on)return;let p=seg.querySelector('.pill');if(!p){p=document.createElement('span');p.className='pill';seg.prepend(p);seg.classList.add('hp')}
   p.classList.toggle('go',!!anim);p.style.width=on.offsetWidth+'px';p.style.transform=`translateX(${on.offsetLeft}px)`}
 window.addEventListener('resize',()=>document.querySelectorAll('#view .seg').forEach(x=>pill(x,false)));
+for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 const dlg=$('#dlg'),df=$('#dform');
 const _close=dlg.close.bind(dlg);let closeT=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
 dlg.close=()=>{if(!dlg.open||dlg.classList.contains('closing'))return;if(RM.matches){_close();return}dlg.classList.add('closing');closeT=setTimeout(()=>{dlg.classList.remove('closing');_close()},190)};
@@ -507,22 +513,27 @@ function openDlg(html,onSave,onDel,editable=canEdit){df.oninput=df.onchange=null
 const opt=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
 function taskDlg(id){const t=id?S.tasks[id]:{subteam:filt.sub||'Mechanical',status:'Not started',pct:0,start:TODAY<set().kickoff?set().kickoff:TODAY};const owners=['',...students().map(p=>p.name)];if(t.owner&&!owners.includes(t.owner))owners.push(t.owner);
   const l=id?lab(t.start,t.end||t.start):null;
-  openDlg(`<h3>${id?esc(id)+' · edit task':'New task'}</h3>
-  <div class="fg">${id?'':`<label>ID<input type="text" name="id" required placeholder="e.g. ME-7" pattern="[A-Za-z0-9-]+"></label>`}
-  <label>Subteam<select name="subteam">${opt(ORD(),t.subteam)}</select></label></div>
-  <label>Task<input type="text" name="name" required value="${esc(t.name||'')}"></label>
+  openDlg(`<h3>${id?'Edit task':'New task'}</h3>
+  <label>Task<input type="text" name="name" required value="${esc(t.name||'')}" placeholder="What needs to get done"></label>
+  <label>Subteam<select name="subteam">${opt(ORD(),t.subteam)}</select></label>
   <div class="fg"><label>Owner<select name="owner">${opt(owners,t.owner||'')}</select></label><label>Status<select name="status">${opt(STATUSES,t.status)}</select></label>
   <label>Start<input type="date" name="start" required value="${esc(t.start||'')}"></label><label>End<input type="date" name="end" value="${esc(t.end||t.start||'')}"></label>
   <label>% done<input type="range" name="pct" min="0" max="100" step="5" value="${esc(t.pct||0)}" oninput="this.nextElementSibling.textContent=this.value+'%'"><span>${esc(t.pct||0)}%</span></label>
-  <label>Depends on<input type="text" name="deps" value="${esc(t.deps||'')}" placeholder="e.g. CAD-2, ME-1"></label></div>
+  </div>
+  <div class="depw"><span class="dlab">Has to wait for</span><input type="hidden" name="deps" value="${esc(deps(t).join(', '))}"><div class="dchips"></div>
+  <select class="dadd" aria-label="Add a task this has to wait for"><option value="">Add a task…</option>${ORD().map(g=>{const os=taskList().filter(x=>x.subteam===g&&x.id!==id);return os.length?`<optgroup label="${esc(g)}">${os.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>
   <label class="ck"><input type="checkbox" name="robot" ${t.robot?'checked':''}> Needs the robot</label>
   <label class="ck"><input type="checkbox" name="fixed" ${t.fixed?'checked':''}> Fixed deadline (can't slip)</label>
   <label>Notes<textarea name="notes">${esc(t.notes||'')}</textarea></label>
   ${l?`<p class="note" style="margin:0">${l.d} lab days and ${l.h} lab hours fall inside these dates.${t.by?' Last changed by '+esc(whoName(t.by))+(t.at?' on '+esc(fmt(iso(new Date(t.at)))):'')+'.':''}</p>`:''}`,
-  async f=>{const nid=id||String(f.id).trim().toUpperCase();if(!id&&S.tasks[nid]){toast(nid+' already exists.');return false}
+  async f=>{const nid=id||'t-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
     if(f.end&&f.end<f.start)f.end=f.start;const d={id:nid,subteam:f.subteam,name:f.name.trim(),owner:f.owner,start:f.start,end:f.end||f.start,status:f.status,pct:+f.pct,deps:f.deps.trim(),robot:!!f.robot,fixed:!!f.fixed,notes:f.notes.trim()};if(myId){d.by=myId;d.at=Date.now()}
-    if(d.status==='Done')d.pct=100;return putUndo('tasks/'+nid,d,id?nid+' saved':nid+' added')},
-  id?()=>putUndo('tasks/'+id,null,id+' deleted'):null)}
+    if(d.status==='Done')d.pct=100;return putUndo('tasks/'+nid,d,d.name+(id?' saved':' added'))},
+  id?()=>putUndo('tasks/'+id,null,t.name+' deleted'):null);
+  const hid=df.querySelector('[name=deps]'),box=df.querySelector('.dchips'),add=df.querySelector('.dadd');const ro=!canEdit;if(ro)add.style.display='none';
+  const draw=()=>{const ids=hid.value.split(/[,;]\s*/).filter(Boolean);box.innerHTML=ids.map(d=>`<span class="dchip">${esc(depName(d))}${ro?'':`<button type="button" data-x="${esc(d)}" aria-label="Remove">×</button>`}</span>`).join('')||`<span class="note">${ro?'Nothing':'Nothing yet'}</span>`;
+    box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{hid.value=ids.filter(x=>x!==b.dataset.x).join(', ');draw()});[...add.options].forEach(o=>{if(o.value)o.disabled=ids.includes(o.value)})};
+  add.onchange=()=>{if(add.value){const ids=hid.value.split(/[,;]\s*/).filter(Boolean);ids.push(add.value);hid.value=ids.join(', ');add.value='';draw()}};draw()}
 function dayDlg(ds){const d=S.days[ds]||{};openDlg(`<h3>${esc(fmt(ds))}</h3>
   <div class="fg"><label>Meeting starts<input type="time" name="start" value="${esc(d.start||'')}"></label><label>Meeting ends<input type="time" name="end" value="${esc(d.end||'')}"></label></div>
   <p class="note" style="margin:0">Leave both empty for no meeting. Lab hours: ${hoursOf(d)}</p>
@@ -588,8 +599,8 @@ window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 try{const z=+localStorage.getItem('wr-zoom');if([14,26,44].includes(z))zoom=z}catch(e){}
 
 /* ---------- copy for sheets ---------- */
-$('#copyTasks').onclick=async()=>{const rows=[['ID','Subteam','Task','Owner','Start','End','Status','% done','Lab days','Lab hours','Depends on','Needs robot','Deadline','Notes']];
-  for(const t of taskList()){const l=lab(t.start,t.end||t.start);rows.push([t.id,t.subteam,t.name,t.owner||'',short(t.start),short(t.end),t.status,(t.pct||0)+'%',l.d,l.h,t.deps||'',t.robot?'Yes':'',t.fixed?'Fixed':'Flexible',t.notes||''])}
+$('#copyTasks').onclick=async()=>{const rows=[['Subteam','Task','Owner','Start','End','Status','% done','Lab days','Lab hours','Waits for','Needs robot','Deadline','Notes']];
+  for(const t of taskList()){const l=lab(t.start,t.end||t.start);rows.push([t.subteam,t.name,t.owner||'',short(t.start),short(t.end),t.status,(t.pct||0)+'%',l.d,l.h,deps(t).map(depName).join(', '),t.robot?'Yes':'',t.fixed?'Fixed':'Flexible',t.notes||''])}
   try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g,' ')).join('\t')).join('\n'));toast('Copied '+(rows.length-1)+' tasks. Paste into any sheet.')}catch(e){toast("Your browser blocked copying.")}};
 
 /* ---------- boot ---------- */
