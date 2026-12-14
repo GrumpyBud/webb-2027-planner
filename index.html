@@ -196,6 +196,7 @@ input[type=range]{accent-color:var(--acc)}
 #toast button{background:none;border:1px solid #4b5563;color:#fff;border-radius:6px;padding:4px 10px}
 body.ro #addSub,body.ro #addTask,body.ro #addTask2,body.ro #addP,body.ro [data-sub],body.ro #dEdit,body.ro .rs,body.ro [data-addg]{display:none}
 body.ro .bar-t{cursor:pointer}
+.lead{color:var(--acc);font-weight:600}.btn.mk{padding:1px 8px;font-size:12px;margin-left:6px}
 footer{padding:8px 20px 40px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 @media(max-width:700px){main{padding:14px 12px 28px}.hwrap{padding:8px 12px;gap:8px}nav{order:3;flex-basis:100%}}
@@ -245,7 +246,7 @@ function lightCol(c){if(LIGHTSLOTS.has(c))return true;const m=/^#([0-9a-f]{2})([
 const STATUSES=['Not started','In progress','At risk','Blocked','Done'];
 const DEF={chartStart:'2027-01-04',chartEnd:'2027-03-21',kickoff:'2027-01-09',comp:'2027-03-17',compName:'Smoky Mountains Regional',breakStart:'2027-03-07',breakEnd:'2027-03-14',weeklyGoal:4};
 const S={tasks:{},days:{},people:{},goals:{},subteams:{},settings:{}};
-let authName='',myEmail=null,db=null,auth=null,myId=null,isAdmin=false,canEdit=false,editors=[],loaded=false,zoom=26,filt={sub:'',owner:'',status:'',q:''},dayView=null,undoFn=null;
+let authName='',myEmail=null,db=null,auth=null,myId=null,isAdmin=false,canEdit=false,editors=[],edMap={},accts={},myEd=null,loaded=false,zoom=26,filt={sub:'',owner:'',status:'',q:''},dayView=null,undoFn=null;
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -268,8 +269,11 @@ function lab(a,b){let d=0,h=0;if(!a||!b||b<a)return{d,h};for(let x=a;x<=b;x=add(
 const subOf=s=>subList().find(x=>x.name===s);
 const color=s=>s==='Milestone'?'var(--ink)':cssCol((subOf(s)||{}).color);
 const darkTxt=s=>lightCol((subOf(s)||{}).color);
-const students=()=>Object.values(S.people).filter(p=>/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
-const mentors=()=>Object.values(S.people).filter(p=>!/student/i.test(p.role||'')).sort((a,b)=>a.name.localeCompare(b.name));
+const LEADROLE=r=>r==='Leader'||r==='Mentor';
+const hasAccess=p=>(isAdmin&&myId&&p.uid===myId)||Object.values(edMap).some(e=>e.person===p._id);
+const noAcc=p=>isAdmin&&LEADROLE(p.role)&&!hasAccess(p)?' <span class="note" style="color:var(--red)">no edit access yet</span>':'';
+const students=()=>Object.values(S.people).filter(p=>p.role!=='Mentor').sort((a,b)=>a.name.localeCompare(b.name));
+const mentors=()=>Object.values(S.people).filter(p=>p.role==='Mentor').sort((a,b)=>a.name.localeCompare(b.name));
 const taskList=()=>Object.values(S.tasks).sort((a,b)=>(ORD().indexOf(a.subteam)+99)%99-(ORD().indexOf(b.subteam)+99)%99||String(a.start).localeCompare(String(b.start))||String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
 const deps=t=>String(t.deps||'').split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean);
 function flags(t){const f=[];if(t.status!=='Done'&&t.end&&t.end<TODAY)f.push('Overdue');for(const d of deps(t)){const o=S.tasks[d];if(o&&o.end&&t.end&&o.end>t.end)f.push('Ends before '+d+' is done')}return f}
@@ -277,18 +281,21 @@ function parseOut(str){const out=new Set();for(const part of String(str||'').spl
 const isOut=(p,ds)=>parseOut(p.out).has(ds);
 const me=()=>myId?Object.values(S.people).find(p=>p.uid===myId):null;
 const whoName=id=>{const p=Object.values(S.people).find(x=>x.uid===id);return p?p.name:'someone'};
-function whoBanner(){if(!myId||!canEdit||me())return'';
+function whoBanner(){if(!myId||me()||(myEd&&myEd.person&&S.people[myEd.person]))return'';
   return `<form class="panel sec" id="who" style="margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b>Welcome! What's your name?</b><span class="note">Teammates will see it on your tasks and edits.</span>
   <input type="text" id="whoName" value="${esc(authName)}" placeholder="Full name" aria-label="Your full name" style="flex:1;min-width:200px" required><button class="btn p" type="submit">Save</button></form>`}
 function bindWho(){const f=$('#who');if(!f)return;f.onsubmit=async e=>{e.preventDefault();const name=$('#whoName').value.trim();if(!name)return;
-  const ex=Object.values(S.people).find(p=>!p.uid&&p.name.toLowerCase()===name.toLowerCase()&&/student/i.test(p.role||''));
+  const ex=Object.values(S.people).find(p=>!p.uid&&p.name.toLowerCase()===name.toLowerCase()&&(canEdit||p.role==='Student'));
   const id=ex?ex._id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+(S.people[name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')]?'-'+Date.now().toString(36):'');
-  const d=ex?Object.assign(strip(ex),{uid:myId}):{name,role:'Student leader',uid:myId,subteam:'',days:'',out:'',avail:'',focus:''};
+  const d=ex?Object.assign(strip(ex),{uid:myId}):{name,role:canEdit?'Leader':'Student',uid:myId,subteam:'',days:'',out:'',avail:'',focus:''};
   if(await put('people/'+id,d))toast('Thanks, '+name.split(' ')[0]+'.')}}
 async function put(path,data){if(!db){toast('The shared plan is not connected.');return false}
-  if(!canEdit){toast(myId?"Your account can't edit yet. Ask the team admin to add your email.":'Sign in as a leader to make changes.');return false}
+  const own=/^people\//.test(path)&&myId&&data&&data.uid===myId;
+  if(!canEdit&&!own){toast(myId?'Only leaders and mentors can change the plan.':'Sign in to make changes.');return false}
   try{const r=doc(db,...path.split('/'));if(data===null)await deleteDoc(r);else await setDoc(r,data);return true}
-  catch(e){toast(/permission/i.test(String(e&&(e.code||e.message)))?"Your account can't edit. Ask the team admin to add your email.":'Could not save: '+(e&&e.message||e));return false}}
+  catch(e){toast(/permission/i.test(String(e&&(e.code||e.message)))?"Your account can't make that change.":'Could not save: '+(e&&e.message||e));return false}}
+function toast(msg,undo){const t=$('#toast');$('#tmsg').textContent=msg;undoFn=undo||null;$('#tundo').style.display=undo?'':'none';t.style.display='flex';clearTimeout(toast.h);toast.h=setTimeout(()=>{t.style.display='none';undoFn=null},undo?6000:3500)}
+$('#tundo').onclick=async()=>{const f=undoFn;$('#toast').style.display='none';undoFn=null;if(f&&await f()!==false)toast('Undone.')};
 async function putUndo(path,data,msg){const prev=lastOf(path);const ok=await put(path,data);if(ok)toast(msg,()=>put(path,prev?strip(prev):null));return ok}
 function lastOf(path){const [c,id]=path.split('/');const m={tasks:S.tasks,days:S.days,people:S.people,goals:S.goals,subteams:S.subteams,settings:S.settings}[c];return m&&m[id]?JSON.parse(JSON.stringify(m[id])):null}
 const strip=o=>{const c=Object.assign({},o);delete c._id;return c};
@@ -448,17 +455,20 @@ function bindTasks(){const tq=$('#tq');tq.oninput=()=>{filt.q=tq.value;clearTime
 /* ---------- people ---------- */
 function vPeople(){const st=students(),men=mentors();const c=set();
   const row=p=>{const owned=Object.values(S.tasks).filter(t=>t.owner===p.name&&t.status!=='Done').length;
-    return `<tr class="click" data-person="${esc(p._id)}"><td><b>${esc(p.name)}</b><div class="note">${esc(p.role||'')}</div></td><td>${esc(p.subteam||'')}</td><td>${esc(p.days||'')}</td><td>${esc(p.out||'')}</td><td>${owned}</td><td>${esc(p.avail||'')}${p.focus?`<div class="note">${esc(p.focus)}</div>`:''}</td></tr>`};
-  return `<div class="bar"><h2>People</h2><span class="note">Click anyone to edit their days, out dates or notes. </span><button class="btn p" type="button" id="addP">Add person</button></div>
+    return `<tr class="click" data-person="${esc(p._id)}"><td><b>${esc(p.name)}</b>${p.uid===myId&&myId?' <span class="note">(you)</span>':''}<div class="note">${p.role==='Leader'?'<span class="lead">Leader</span>':'Student'}${noAcc(p)}${isAdmin&&p.role!=='Leader'?` <button type="button" class="btn q mk" data-mk="${esc(p._id)}">Make leader</button>`:''}</div></td><td>${esc(p.subteam||'')}</td><td>${esc(p.days||'')}</td><td>${esc(p.out||'')}</td><td>${owned}</td><td>${esc(p.avail||'')}${p.focus?`<div class="note">${esc(p.focus)}</div>`:''}</td></tr>`};
+  return `<div class="bar"><h2>People</h2><span class="note">${canEdit?'Click anyone to edit their days, out dates or notes.':myId?'Click your own name to update your days and out dates.':'Sign in to add yourself.'} Leaders and mentors can edit the plan.</span>${isAdmin?'<button class="btn" type="button" id="addL">Add leader or mentor</button>':''}<button class="btn p" type="button" id="addP">Add person</button></div>
   <div class="panel scroll"><table class="stack"><thead><tr><th>Name</th><th>Subteam</th><th>Usually in</th><th>Out dates</th><th>Open tasks</th><th>Availability and focus</th></tr></thead><tbody>${st.map(row).join('')}</tbody></table></div>
-  <h3 style="margin:22px 0 8px">Mentors</h3><p class="note" style="margin-top:0">Mentors aren't task owners and don't appear on the timeline.</p>
-  <div class="panel scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Usually in</th><th>Out dates</th><th>Notes</th></tr></thead><tbody>${men.map(p=>`<tr class="click" data-person="${esc(p._id)}"><td><b>${esc(p.name)}</b></td><td>${esc(p.role||'')}</td><td>${esc(p.days||'')}</td><td>${esc(p.out||'')}</td><td>${esc(p.avail||'')}</td></tr>`).join('')}</tbody></table></div>${vAccess()}`}
-function vAccess(){if(!isAdmin)return'';return `<div class="panel sec" style="margin-top:22px"><h3>Who can edit</h3><p class="note" style="margin-top:-4px">Leaders sign in with the Google account listed here. Everyone else can view the site without signing in.</p>
-  <ul class="tl">${[[myEmail,1],...editors.filter(e=>e!==myEmail).map(e=>[e,0])].map(([e,a])=>`<li><span style="flex:1">${esc(e)}</span>${a?'<span class="note">admin</span>':`<button type="button" class="btn q" data-rm="${esc(e)}">Remove</button>`}</li>`).join('')}</ul>
-  <form id="addEd" style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="edMail" placeholder="leader@webbstudent.org" aria-label="Email to add" style="flex:1;min-width:220px"><button class="btn p" type="submit">Add editor</button></form></div>`}
-async function setEditor(m,on){try{const r=doc(db,'editors',m);if(on)await setDoc(r,{added:Date.now()});else await deleteDoc(r);return true}catch(e){toast('Could not save: '+(e&&e.message||e));return false}}
-function bindPeople(){if($('#addEd')){$('#addEd').onsubmit=async e=>{e.preventDefault();const m=$('#edMail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast('That doesn\'t look like an email.');return}if(editors.includes(m))return;if(await setEditor(m,true))toast(m+' can now edit.')};
-  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const m=b.dataset.rm;if(await setEditor(m,false))toast(m+' removed.')})}
+  <h3 style="margin:22px 0 8px">Mentors</h3><p class="note" style="margin-top:0">Mentors can edit like leaders, but they aren't task owners and don't appear on the timeline.</p>
+  <div class="panel scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Usually in</th><th>Out dates</th><th>Notes</th></tr></thead><tbody>${men.map(p=>`<tr class="click" data-person="${esc(p._id)}"><td><b>${esc(p.name)}</b>${noAcc(p)}</td><td>${esc(p.role||'')}</td><td>${esc(p.days||'')}</td><td>${esc(p.out||'')}</td><td>${esc(p.avail||'')}</td></tr>`).join('')}</tbody></table></div>${vAccess()}`}
+function vAccess(){if(!isAdmin)return'';const pn=e=>{const d=edMap[e]||{};const q=d.person&&S.people[d.person];return q?q.name:(d.name||'')};
+  return `<div class="panel sec" style="margin-top:22px"><h3>Who can edit</h3><p class="note" style="margin-top:-4px">Only you see these emails. To give someone edit access, use Make leader, or Add leader or mentor. Everyone else can view without signing in.</p>
+  <ul class="tl">${[[myEmail,1],...editors.filter(e=>e!==myEmail).map(e=>[e,0])].map(([e,a])=>`<li><span style="flex:1"><b>${esc(a?(me()||{}).name||'You':pn(e)||'No name yet')}</b> <span class="note">${esc(e)}</span></span>${a?'<span class="note">admin</span>':`<button type="button" class="btn q" data-rm="${esc(e)}">Remove access</button>`}</li>`).join('')}</ul></div>`}
+async function setEditor(m,on,info){try{const r=doc(db,'editors',m);if(on)await setDoc(r,{added:Date.now(),...(info||{})});else await deleteDoc(r);return true}catch(e){toast('Could not save: '+(e&&e.message||e));return false}}
+function bindPeople(){if(isAdmin){$('#addL').onclick=()=>personDlg(null,false,'Leader');
+  document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const p=S.people[b.dataset.mk];const em=emailOf(p);
+    if(!em){personDlg(p._id,false,'Leader');return}
+    if(await setEditor(em,true,{person:p._id,name:p.name})&&await put('people/'+p._id,{...strip(p),role:'Leader'}))toast(p.name+' is now a leader and can edit.')});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const m=b.dataset.rm;const pid=(edMap[m]||{}).person;if(await setEditor(m,false)){const q=pid&&S.people[pid];if(q&&LEADROLE(q.role))await put('people/'+pid,{...strip(q),role:q.role==='Mentor'?'Mentor':'Student'});toast('Edit access removed.')}})}
 document.querySelectorAll('[data-person]').forEach(r=>r.onclick=()=>personDlg(r.dataset.person));$('#addP').onclick=()=>personDlg(null)}
 
 /* ---------- subteams ---------- */
@@ -473,10 +483,10 @@ function bindSubteams(){document.querySelectorAll('[data-sub]').forEach(b=>b.onc
 
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg'),df=$('#dform');
-function openDlg(html,onSave,onDel){df.oninput=df.onchange=null;df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
+function openDlg(html,onSave,onDel,editable=canEdit){df.oninput=df.onchange=null;df.innerHTML=html+`<div class="dact">${onDel?'<button type="button" class="btn q l" id="dDel">Delete</button>':''}<button type="button" class="btn" id="dCancel">Cancel</button><button type="submit" class="btn p">Save</button></div>`;
   $('#dCancel').onclick=()=>dlg.close();if(onDel){const b=$('#dDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Click again to delete';b.style.color='var(--red)'}}}
   df.onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(df));df.querySelectorAll('input[type=checkbox]').forEach(c=>fd[c.name]=c.checked);dlg.close();await onSave(fd)};
-  if(!canEdit){df.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);df.querySelector('[type=submit]').remove();const d=$('#dDel');d&&d.remove();$('#dCancel').textContent='Close'}
+  if(!editable){df.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true);df.querySelector('[type=submit]').remove();const d=$('#dDel');d&&d.remove();$('#dCancel').textContent='Close'}
   dlg.showModal();const f=df.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button');f&&f.focus()}
 const opt=(arr,v)=>arr.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
 function taskDlg(id){const t=id?S.tasks[id]:{subteam:filt.sub||'Mechanical',status:'Not started',pct:0,start:TODAY<set().kickoff?set().kickoff:TODAY};const owners=['',...students().map(p=>p.name)];if(t.owner&&!owners.includes(t.owner))owners.push(t.owner);
@@ -505,16 +515,28 @@ function dayDlg(ds){const d=S.days[ds]||{};openDlg(`<h3>${esc(fmt(ds))}</h3>
   <button type="button" class="btn" id="goDay">Open this lab day</button>`,
   f=>{const n=strip(d);Object.assign(n,{date:ds,start:f.start,end:f.end,events:f.events.trim(),notes:f.notes.trim()});return putUndo('days/'+ds,n,fmt(ds)+' saved')});
   $('#goDay').onclick=()=>{dlg.close();dayView=ds;location.hash='day';render()}}
-function personDlg(pid,self){const p=pid?S.people[pid]:{role:'Student'};openDlg(`<h3>${pid?esc(p.name):'New person'}</h3>
-  <div class="fg"><label>Full name<input type="text" name="name" required value="${esc(p.name||'')}"></label><label>Role<select name="role">${opt(['Student','Student leader','Mentor'],p.role)}</select></label>
+const emailOf=p=>{if(!p)return'';const e=Object.keys(edMap).find(k=>edMap[k].person===p._id);if(e)return e;return p.uid&&accts[p.uid]?accts[p.uid]:''};
+function personDlg(pid,self,asRole){const p=pid?S.people[pid]:{role:asRole||'Student'};const mine=!!(pid&&myId&&p.uid===myId);const role=asRole||p.role||'Student';const em0=isAdmin?emailOf(p):'';
+  openDlg(`<h3>${pid?esc(p.name):asRole?'New leader or mentor':'New person'}</h3>
+  <div class="fg"><label>Full name<input type="text" name="name" required value="${esc(p.name||'')}"></label><label>Role<select name="role" ${isAdmin?'':'disabled'}>${opt(['Student','Leader','Mentor'],role)}</select></label>
+  ${isAdmin?`<label class="emf" style="grid-column:1/-1">Google email<input type="email" name="email" value="${esc(em0)}" placeholder="name@gmail.com"><span class="note">Leaders and mentors sign in with this to edit. Only you can see it.</span></label>`:''}
   <label>Subteam<select name="subteam">${opt(['',...ORD().filter(o=>o!=='Milestone')],p.subteam||'')}</select></label><label>Usually in<input type="text" name="days" value="${esc(p.days||'')}" placeholder="Mon, Thu, Sat"></label></div>
   <label>Out dates<input type="text" name="out" value="${esc(p.out||'')}" placeholder="1/23, 2/6, 3/7-3/14"></label>
   <label>Availability notes<textarea name="avail">${esc(p.avail||'')}</textarea></label>
   <label>Focus from leadership meetings<input type="text" name="focus" value="${esc(p.focus||'')}"></label>`,
-  f=>{const id=pid||f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(!pid&&S.people[id]){toast(f.name+' is already listed.');return false}
-    const keep=pid&&p.uid?{uid:p.uid}:self&&myId?{uid:myId}:{};
-    return putUndo('people/'+id,{...keep,name:f.name.trim(),role:f.role,subteam:f.subteam,days:f.days.trim(),out:f.out.trim(),avail:f.avail.trim(),focus:f.focus.trim()},f.name+' saved')},
-  pid?()=>putUndo('people/'+pid,null,p.name+' removed'):null)}
+  async f=>{const id=pid||f.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(!pid&&S.people[id]){toast(f.name+' is already listed.');return false}
+    const keep=pid&&p.uid?{uid:p.uid}:self&&myId?{uid:myId}:{};const r=isAdmin?f.role:(p.role||'Student');
+    const em=isAdmin?String(f.email||'').trim().toLowerCase():'';
+    if(isAdmin&&LEADROLE(r)&&em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast("That email doesn't look right.");return false}
+    const ok=await putUndo('people/'+id,{...keep,name:f.name.trim(),role:r,subteam:f.subteam,days:f.days.trim(),out:f.out.trim(),avail:f.avail.trim(),focus:f.focus.trim()},f.name+' saved');
+    if(!ok||!isAdmin)return ok;
+    const had=Object.keys(edMap).filter(k=>edMap[k].person===id&&k!==myEmail);
+    for(const k of had)if(!LEADROLE(r)||k!==em)await setEditor(k,false);
+    if(LEADROLE(r)&&em&&em!==myEmail){await setEditor(em,true,{person:id,name:f.name.trim()});toast(f.name.trim()+' can now edit.')}
+    else if(LEADROLE(r)&&!em&&!(p.uid&&p.uid===myId))toast('Saved. Add their Google email so they can edit.');
+    return ok},
+  pid&&canEdit?()=>putUndo('people/'+pid,null,p.name+' removed'):null,canEdit||mine||(!pid&&self))
+  const rs=df.querySelector('select[name=role]'),ef=df.querySelector('.emf');if(rs&&ef){const u=()=>ef.style.display=LEADROLE(rs.value)?'':'none';rs.onchange=u;u()}}
 function subDlg(s){const st=s?subOf(s)||{name:s,color:'c9'}:{color:SLOTS.find(c=>!subList().some(x=>x.color===c))||'c8'};const isNew=!s;const used=s?Object.values(S.tasks).filter(t=>t.subteam===s).length:0;
   const custom=!/^c\d+$/.test(st.color||'');const hex=custom&&/^#/.test(st.color||'')?st.color:'#3b82f6';
   openDlg(`<h3>${isNew?'New subteam':esc(s)}</h3>
@@ -560,16 +582,19 @@ async function seed(){const b=$('#seedBtn');b.disabled=true;b.textContent='Loadi
   try{const ops=await (await fetch('seed.json')).json();for(let i=0;i<ops.length;i+=400){const wb=writeBatch(db);for(const o of ops.slice(i,i+400))wb.set(doc(db,...o.path.split('/')),o.data);await wb.commit()}toast('Loaded '+ops.length+' items.')}
   catch(e){b.disabled=false;b.textContent='Load the starting plan';toast('Could not load: '+(e&&e.message||e))}}
 let unAccess=null;
-let unEd=null;
-async function setUser(u){myId=u?u.uid:null;myEmail=u&&u.email?u.email.toLowerCase():null;authName=(u&&u.displayName)||'';isAdmin=false;editors=[];setUser.ed=false;
-  for(const f of [unAccess,unEd])if(f)f();unAccess=unEd=null;
-  if(myEmail){try{await getDoc(doc(db,'config','admin'));isAdmin=true}catch(e){isAdmin=false}
-    if(isAdmin)unEd=onSnapshot(collection(db,'editors'),sn=>{editors=sn.docs.map(d=>d.id).sort();applyAccess()},()=>{});
-    else unAccess=onSnapshot(doc(db,'editors',myEmail),d=>{setUser.ed=d.exists();applyAccess()},()=>{setUser.ed=false;applyAccess()})}
+let unEd=null,unAc=null;
+async function setUser(u){myId=u?u.uid:null;myEmail=u&&u.email?u.email.toLowerCase():null;authName=(u&&u.displayName)||'';isAdmin=false;editors=[];edMap={};accts={};myEd=null;setUser.ed=false;
+  for(const f of [unAccess,unEd,unAc])if(f)f();unAccess=unEd=unAc=null;
+  if(myEmail){setDoc(doc(db,'accounts',myId),{email:myEmail,name:authName,seen:Date.now()}).catch(()=>{});
+    try{await getDoc(doc(db,'config','admin'));isAdmin=true}catch(e){isAdmin=false}
+    if(isAdmin){unEd=onSnapshot(collection(db,'editors'),sn=>{edMap={};sn.docs.forEach(d=>edMap[d.id]=d.data());editors=Object.keys(edMap).sort();myEd=edMap[myEmail]||null;applyAccess()},()=>{});
+      unAc=onSnapshot(collection(db,'accounts'),sn=>{accts={};sn.docs.forEach(d=>accts[d.id]=(d.data().email||'').toLowerCase());soon()},()=>{})}
+    else unAccess=onSnapshot(doc(db,'editors',myEmail),d=>{setUser.ed=d.exists();myEd=d.exists()?d.data():null;applyAccess()},()=>{setUser.ed=false;applyAccess()})}
   applyAccess()}
+async function autoLink(){if(!loaded||!canEdit||!myId||me()||!myEd||!myEd.person)return;const p=S.people[myEd.person];if(!p||p.uid)return;if(autoLink.busy)return;autoLink.busy=1;await put('people/'+p._id,{...strip(p),uid:myId});autoLink.busy=0}
 function applyAccess(){canEdit=!!myId&&(isAdmin||!!setUser.ed);document.body.classList.toggle('ro',!canEdit);
-  const b=$('#authBtn');b.textContent=myId?'Sign out':'Leader sign in';b.title=myEmail||'';
-  $('#status').textContent=!myId?'You can view everything. Leaders sign in to make changes.':canEdit?'Signed in as '+myEmail+'. Changes save for everyone as you make them.':'Signed in as '+myEmail+", which can't edit yet. Ask the team admin to add it.";render()}
+  const b=$('#authBtn');b.textContent=myId?'Sign out':'Sign in';b.title=myEmail||'';
+  $('#status').textContent=!myId?'You can view everything. Sign in to add yourself to People.':canEdit?'Signed in as '+myEmail+'. Changes save for everyone as you make them.':'Signed in as '+myEmail+'. Leaders and mentors can change the plan. You can update your own entry on People.';render();autoLink()}
 function boot(){render();
   if(!FIREBASE_CONFIG||!FIREBASE_CONFIG.apiKey){$('#status').textContent='Firebase is not set up yet.';$('#view').innerHTML='<p class="empty">This site is waiting for its Firebase settings.</p>';return}
   const app=initializeApp(FIREBASE_CONFIG);db=getFirestore(app);auth=getAuth(app);
@@ -577,7 +602,7 @@ function boot(){render();
   onAuthStateChanged(auth,setUser);
   const timer=setTimeout(()=>{if(!loaded)$('#status').textContent='The plan is taking a while to load…'},10000);
   const map={tasks:'tasks',days:'days',people:'people',goals:'goals',subteams:'subteams',settings:'settings'};const got=new Set();
-  for(const [col,key] of Object.entries(map)){onSnapshot(collection(db,col),snap=>{const o={};snap.forEach(d=>{const v=Object.assign({},d.data());v._id=d.id;if(v.subteam&&ALIAS[v.subteam])v.subteam=ALIAS[v.subteam];if(key==='subteams'&&ALIAS[v.name])v.name=ALIAS[v.name];if(key==='subteams'&&v.name)o[v.name]=v;else o[d.id]=v});S[key]=o;
+  for(const [col,key] of Object.entries(map)){onSnapshot(collection(db,col),snap=>{const o={};snap.forEach(d=>{const v=Object.assign({},d.data());v._id=d.id;if(v.subteam&&ALIAS[v.subteam])v.subteam=ALIAS[v.subteam];if(key==='people'){if(v.role==='Student leader'||!v.role)v.role='Student';else if(v.role!=='Mentor'&&v.role!=='Leader')v.role=/student/i.test(v.role||'')||!v.role?'Student':'Mentor'}if(key==='subteams'&&ALIAS[v.name])v.name=ALIAS[v.name];if(key==='subteams'&&v.name)o[v.name]=v;else o[d.id]=v});S[key]=o;
       got.add(col);if(got.size>=Object.keys(map).length&&!loaded){loaded=true;clearTimeout(timer);applyAccess()}else if(loaded)soon()},
     err=>{clearTimeout(timer);$('#status').textContent='Could not load the plan: '+(err&&err.message||err)})}}
 boot();

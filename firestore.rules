@@ -11,15 +11,28 @@ service cloud.firestore {
     }
     // Readable only by the admin; the site uses it to check admin access.
     match /config/{docId} { allow read, write: if isAdmin(); }
-    // One document per leader email. A leader can see only their own; the admin sees and changes all.
+    // One document per leader or mentor email. Each can see only their own; the admin sees and changes all.
     match /editors/{em} {
       allow read: if isAdmin() || (signedIn() && email() == em);
       allow write: if isAdmin();
     }
-    // The season plan: anyone can view, only leaders can change.
+    // Private: the Google email behind each signed-in account, so the admin can use "Make leader".
+    match /accounts/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow write: if signedIn() && request.auth.uid == uid && request.resource.data.email == email();
+    }
+    // Anyone signed in can add themselves as a Student and update their own entry (not their role).
+    match /people/{pid} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid && request.resource.data.role == 'Student';
+      allow update: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role == resource.data.role
+        && (resource.data.get('uid', null) == request.auth.uid
+            || (resource.data.get('uid', null) == null && resource.data.role == 'Student'));
+    }
+    // The season plan: anyone can view, only leaders and mentors can change.
     match /{col}/{docId} {
-      allow read: if col != 'config' && col != 'editors';
-      allow write: if col != 'config' && col != 'editors' && isEditor();
+      allow read: if col != 'config' && col != 'editors' && col != 'accounts';
+      allow write: if col != 'config' && col != 'editors' && col != 'accounts' && isEditor();
     }
   }
 }
