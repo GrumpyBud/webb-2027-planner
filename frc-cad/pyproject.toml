@@ -1,0 +1,16 @@
+[project]
+name = "frccad"
+version = "0.1.0"
+description = "FRC-style part helpers for build123d (inches, COTS dimensions, STEP/DXF export)"
+requires-python = ">=3.10"
+dependencies = ["build123d>=0.9"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["frccad"]
